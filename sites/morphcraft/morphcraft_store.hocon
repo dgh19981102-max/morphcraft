@@ -19,8 +19,8 @@
     },
 
     "link_labels": {
-        "http://localhost:8081/trailpulse_conditions": "TrailPulse Conditions",
-        "http://[::1]:8083/gearloop_coop": "GearLoop Co-op"
+        "https://trailpulse-conditions.pages.dev/trailpulse_conditions": "TrailPulse Conditions",
+        "https://gearloop-coop.pages.dev/gearloop_coop": "GearLoop Co-op"
     },
 
     "commondefs": {
@@ -92,8 +92,8 @@ How to work:
             "tools": [
                 "kit_engineer",
                 "privacy_auditor",
-                "http://localhost:8081/trailpulse_conditions",
-                "http://[::1]:8083/gearloop_coop"
+                "https://trailpulse-conditions.pages.dev/trailpulse_conditions",
+                "https://gearloop-coop.pages.dev/gearloop_coop"
             ]
         },
         {

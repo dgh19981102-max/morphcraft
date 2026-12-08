@@ -6,6 +6,12 @@
 ## Tagline (max 200 chars)
 A webpage that reshapes its live UI from browser-local intent, seals budgets in sly_data, exposes WebMCP tools, and collaborates across 3 origins with zero server runtime.
 
+## Live Public Links
+- **MorphCraft (Main Origin A)**: https://morphcraft-gear.pages.dev/ (Network: `https://morphcraft-gear.pages.dev/morphcraft_store`, JSON: `https://morphcraft-gear.pages.dev/morphcraft_store.network.json`)
+- **TrailPulse Conditions (Origin B)**: https://trailpulse-conditions.pages.dev/ (Network: `https://trailpulse-conditions.pages.dev/trailpulse_conditions`, JSON: `https://trailpulse-conditions.pages.dev/trailpulse_conditions.network.json`)
+- **GearLoop Co-op (Origin C)**: https://gearloop-coop.pages.dev/ (Network: `https://gearloop-coop.pages.dev/gearloop_coop`, JSON: `https://gearloop-coop.pages.dev/gearloop_coop.network.json`)
+- **Open-Source Repository**: https://github.com/dgh19981102-max/morphcraft
+
 ---
 
 ## Inspiration

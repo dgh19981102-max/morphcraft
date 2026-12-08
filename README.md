@@ -3,6 +3,14 @@
 > Built for the **Open Agentic Web Challenge** (Cognizant AI Lab · Mozilla Otari · MIT Media Lab NANDA · AWS · UT Austin)  
 > Realizing **MVP Profile 0.3** + **Spec §7 ("agents auto redesigning a web page as it is being used")** + **Bidirectional WebMCP (`navigator.modelContext`)**
 
+## Live Public HTTPS Federation (3 Separate Origins)
+
+| Role | Live Site URL | Network Entry URL | `.network.json` Artifact |
+|---|---|---|---|
+| **Origin A — Main Adaptive Storefront** | https://morphcraft-gear.pages.dev/ | `https://morphcraft-gear.pages.dev/morphcraft_store` | [morphcraft_store.network.json](https://morphcraft-gear.pages.dev/morphcraft_store.network.json) |
+| **Origin B — Alpine Weather Oracle** | https://trailpulse-conditions.pages.dev/ | `https://trailpulse-conditions.pages.dev/trailpulse_conditions` | [trailpulse_conditions.network.json](https://trailpulse-conditions.pages.dev/trailpulse_conditions.network.json) |
+| **Origin C — Co-op Rental & Write Window** | https://gearloop-coop.pages.dev/ | `https://gearloop-coop.pages.dev/gearloop_coop` | [gearloop_coop.network.json](https://gearloop-coop.pages.dev/gearloop_coop.network.json) |
+
 ---
 
 ## Why MorphCraft?

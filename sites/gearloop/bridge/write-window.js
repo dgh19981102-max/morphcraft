@@ -6,7 +6,7 @@ import { RentalStore } from "../js/rental-store.js";
 
 export class WriteWindow {
   static CALLERS = [
-    "http://127.0.0.1:8080",
+    "https://morphcraft-gear.pages.dev",
   ];
 
   static FIELDS = [
