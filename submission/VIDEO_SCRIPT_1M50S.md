@@ -19,28 +19,27 @@
 - **Narration (YOU)**:
   > *"Most agentic websites today are just static pages with a chatbot bolted to the bottom. Section 7 of the Open Agentic Web spec asks a bigger question: what if the webpage itself reshapes around your intent in real time—without leaking your private data? Meet MorphCraft."*
 
-### [0:15 – 0:42] Living Morph #1 + Origin B Hidden-Iframe Read (Ultralight Alpine)
+### [0:15 – 0:42] Living Global Morph #1 + Origin B Live Open-Meteo Read (Ultralight Alpine)
 - **Visual**:
-  1. Click **"1. Solo Alpine Ultralight"**. Show the page smoothly morphing into the **SVG Gram-Weight vs. Temperature Scatter Matrix** and `3.19 kg` Base-Weight Gauge.
-  2. Click **"Verify via TrailPulse Bridge"**. Pause 1.5s on the **Consent Card** showing `TrailPulse Conditions`, target origin, and the `< 140-char` payload preview.
-  3. Click **"Allow Once"**. Show the live red dashed **TrailPulse Safe Floor** line appear across the SVG scatter plot.
+  1. Click **"1. Solo Alpine Ultralight"**. Point out the **DOM Morph Diff** bar (`-3 heavy family SKUs collapsed`), **Category Mass Stack**, and clickable **SVG Scatter Matrix**.
+  2. Click **"Verify via TrailPulse Bridge"**. Pause 1.5s on the **Consent Card** showing `TrailPulse Conditions`, target origin, and `< 140-char` preview.
+  3. Click **"Allow Once"**. Highlight the **`LIVE OPEN-METEO 7-DAY`** badge, the red **TrailPulse Safe Floor** overlaid on the SVG chart, and click any scatter dot to add to kit.
 - **Narration (YOU)**:
-  > *"Watch what happens with zero API key needed. Switching to Solo Alpine Ultralight morphs the entire DOM into a gram-weight scatter lab. When I verify safety margins against TrailPulse—a completely separate origin—MorphCraft shows a strict Consent Card first, runs TrailPulse inside an isolated hidden frame, and overlays real alpine thresholds right onto the live chart."*
+  > *"With zero API key needed, switching to Solo Alpine Ultralight re-architects the entire DOM—collapsing heavy family gear, charting every gram, and connecting to TrailPulse on a second origin. After a strict Consent Card, TrailPulse pulls live 7-day Open-Meteo weather forecasts inside a hidden frame and overlays real survival thresholds directly onto our interactive scatter matrix."*
 
-### [0:42 – 1:15] Living Morph #2 + `sly_data` Privacy + Origin C Write-Window (Family Rent vs. Buy)
+### [0:42 – 1:15] Living Global Morph #2 + `sly_data` Privacy + Origin C Write-Window & ECDSA Tamper Check
 - **Visual**:
-  1. Look briefly at the **Browser-Local `sly_data` Vault** (`$450` cap, private traveler name). Click **"Test PII Leak Block"** and highlight the green status banner showing the Egress Firewall blocked the outbound leak before touching any peer.
-  2. Click **"2. Family Rent vs. Buy"**. Show the **3-Year Buy-vs-Rent SVG Waterfall** (`$450` sealed cap dashed line, Break-even 11 trips).
-  3. Click **"1. Quote Bundle"** → Approve Consent Card → `$76 / 3d` returns from **GearLoop Co-op (Origin C)**.
-  4. Click **"2. Reserve Hold in GearLoop Window"** → Approve → Click **"Open GearLoop Co-op Window"**. Inside GearLoop's independent popup window, type `Alex Rivera` / `alex@example.org` and click **"Confirm Rental Hold"**. Show the `GLP-...` code & Receipt Digest return to MorphCraft while the name/email never left GearLoop.
+  1. Click **"Test PII Leak Block"** on the local `sly_data` vault to highlight the Egress Firewall blocking an outbound leak (`0` bytes sent).
+  2. Click **"2. Family Rent vs. Buy"**. Drag the live **Trips / Year Slider** (`2 -> 4`) to show the 3-year waterfall and catalog **Dual-Track Buy/Rent cards** updating dynamically.
+  3. Click **"1. Quote Bundle"** → Approve → `$76 / 3d` returns from **GearLoop Co-op (Origin C)** (`Topology Bar` lights up Origin C).
+  4. Click **"2. Reserve Hold in GearLoop Window"** → confirm hold inside GearLoop's isolated popup window → back on MorphCraft, click **Verify ECDSA P-256** (green) and **Tamper 1 Byte** (crimson alert!).
 - **Narration (YOU)**:
-  > *"Privacy stays enforced in code. My \$450 budget cap and personal notes stay locked in browser-local `sly_data`—any attempt to leak PII is stopped by our Egress Firewall before leaving the tab. For a family trip, MorphCraft morphs into a 3-year buy-versus-rent waterfall, pulls a live quote from GearLoop Co-op on a third origin, and opens GearLoop's own isolated window for the reservation—so MorphCraft gets back only a signed confirmation code, never my name or email."*
+  > *"Privacy stays enforced in code: our Egress Firewall traps any leak of my sealed \$450 budget or identity before it touches the wire. In Family mode, the catalog morphs into buy-versus-rent comparison cards with a live trip slider, pulls quotes from GearLoop Co-op on a third origin, and opens GearLoop's own isolated window to sign an ECDSA P-256 receipt—catching even a single-byte tamper on the spot."*
 
-### [1:15 – 1:35] Protocol X-Ray, WebMCP, §6 Lab & Mozilla Otari BYOK
+### [1:15 – 1:35] Protocol X-Ray, Live WebMCP Runner, §6 Lab & Mozilla Otari BYOK
 - **Visual**:
-  1. Click **"Protocol X-Ray & §6 Lab"**, scroll briefly over **Active Federated Origins**, **Consent Ledger**, and **WebMCP (`6` mirrored `webmcp_*` tools)**.
-  2. Click **"Run 7-Check §6 Conformance Suite"** → highlight **`7/7 Checks Passed`**.
-  3. Scroll smoothly down to **Ask MorphCraft Concierge**, expand **AI model settings**, and point cursor at **Connect with Otari** (`https://api.otari.ai/api/v1`, `alibaba/qwen3.8-flash`).
+  1. Click **"Protocol X-Ray & §6 Lab"**, click **"Invoke webmcp_apply_morph_mode"** (`navigator.modelContext.invokeTool` live output), then click **"Run 7-Check §6 Conformance Suite"** → highlight **`7/7 Checks Passed`**.
+  2. Scroll smoothly down to **Ask MorphCraft Concierge**, expand **AI model settings**, and point at **Connect with Otari** (`https://api.otari.ai/api/v1`, `alibaba/qwen3.8-flash`).
 - **Narration (YOU)**:
   > *"Open Protocol X-Ray to audit every origin, WebMCP tool registered on `navigator.modelContext`, and our live 7-check MVP Section 6 conformance suite—including cycle traps, denied origins, and negative validation. And below, visitors can connect Mozilla Otari in one click or bring any BYOK model to drive the 3-agent Neuro SAN network in natural language."*
 

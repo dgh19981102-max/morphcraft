@@ -22,17 +22,17 @@ We built **MorphCraft** to solve all three at once: an outdoor equipment storefr
 MorphCraft connects **3 standalone Open Agentic Websites** running entirely in the visitor's browser (no server-side agent runtime, zero site-funded LLM lock-in):
 
 1. **Origin A — MorphCraft (`morphcraft_store`, 3-agent Neuro SAN network)**:
-   - **Zero-Chat Living UI Morphing**: Pinning two products for comparison, repeatedly sorting by grams, or updating private group size and trip cadence in the local `sly_data` vault automatically morphs the page across four distinct layouts:
-     - *Alpine Editorial Explore* (clean 8-SKU hardware studio)
-     - *Ultralight Alpine Lab* (SVG Gram-Weight vs. Temperature Scatter Matrix + Base-Weight Gauge)
-     - *Family Rent-vs-Buy Workbench* (3-year cumulative Buy vs. Co-op Rent financial waterfall calibrated locally against the sealed budget cap)
-     - *WCAG AAA Rapid Decision Matrix* (high-contrast spec-winner table)
-   - **Zero-Key Instant Evaluation + Mozilla Otari BYOK**: Works in 15 seconds with zero API key via deterministic scenarios and genuine cross-origin `ActionBridgeClient` calls, while natively embedding the official `runtime/` with **Connect with Otari**, OpenRouter, OpenAI, Anthropic, and local Ollama.
-   - **Protocol X-Ray & §6 Conformance Lab**: Built-in drawer inspecting active origins, 140-char Consent Cards, `sly_data` Egress PII Firewall blocks, registered WebMCP tools, and a live 7-check MVP §6 test runner.
+   - **Zero-Chat Global Living UI Morphing**: Pinning two products, repeatedly sorting by grams, or updating private group size and trip cadence in `sly_data` re-architects the entire DOM with `View Transitions` across four tailored layouts:
+     - *Alpine Editorial Explore* (clean 8-SKU hardware studio + Live 3-Origin Topology Bar)
+     - *Ultralight Alpine Lab* (collapses heavy family SKUs, adds category mass stacked bar, clickable SVG scatter points, and TrailPulse pass/warn badges)
+     - *Family Rent-vs-Buy Workbench* (adds a live Trips/Year slider updating the 3-year financial waterfall and morphs catalog cards into Buy-vs-Rent dual-track cards)
+     - *WCAG AAA Rapid Decision Matrix* (collapses the redundant grid to focus on the high-contrast spec-winner table)
+   - **ECDSA P-256 Receipts + 1-Byte Tamper Test**: Confirmed orders and GearLoop holds carry real Web Crypto `ECDSA P-256 + SHA-256` signatures with instant Verify and 1-byte Tamper demonstration buttons.
+   - **Protocol X-Ray, Interactive WebMCP Sandbox & §6 Conformance Lab**: Built-in drawer inspecting active origins, 140-char Consent Cards, `sly_data` Egress PII Firewall blocks, live `navigator.modelContext.invokeTool` triggers, and a 7-check MVP §6 runner.
 
 2. **Origin B — TrailPulse Conditions (`trailpulse_conditions`, 2-agent Neuro SAN peer)**:
-   - Publishes alpine & family route weather envelopes and deterministic safety thresholds (min sleeping bag °C, ASTM pad R-value, peak wind km/h).
-   - Shares read-only `get_trail_catalog` and `get_trail_thresholds` via `bridge/action-bridge.html` (`callerOrigins: ["*"]`). After visitor Consent Card approval, MorphCraft runs TrailPulse in a hidden iframe and overlays TrailPulse's red safety floor directly onto the live SVG scatter chart.
+   - Queries live 7-day CORS forecasts from **Open-Meteo** for real trail coordinates (with 3.5s deterministic seasonal fallback) to calculate minimum sleeping bag °C, ASTM pad R-value, and peak wind km/h.
+   - Shares read-only `get_trail_catalog` and `get_trail_thresholds` via `bridge/action-bridge.html` (`callerOrigins: ["*"]`), overlaying live safety floors directly onto MorphCraft's scatter chart after Consent Card approval.
 
 3. **Origin C — GearLoop Co-op (`gearloop_coop`, 2-agent Neuro SAN rental peer)**:
    - Shares read-only quotes (`quote_rental_bundle`) via hidden iframe **plus** an explicit origin-allowlisted `write-window.js` confirmation flow (`reserve_rental_bundle`).

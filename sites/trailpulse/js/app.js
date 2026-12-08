@@ -10,6 +10,7 @@ class TrailPulsePage {
     this.selectedMonth = "sep";
     this.styleFilter = "";
     this.lastAudit = null;
+    this.liveBulletin = null;
     this.mounted = false;
   }
 
@@ -17,6 +18,17 @@ class TrailPulsePage {
     this.mounted = true;
     this.bindEvents();
     this.render();
+    this.refreshLiveBulletin();
+  }
+
+  async refreshLiveBulletin() {
+    const reqRoute = this.selectedRouteId;
+    const reqMonth = this.selectedMonth;
+    const live = await TrailEngine.getLiveThresholds({ routeId: reqRoute, month: reqMonth });
+    if (live.ok && reqRoute === this.selectedRouteId && reqMonth === this.selectedMonth) {
+      this.liveBulletin = live;
+      if (this.mounted) this.render();
+    }
   }
 
   bindEvents() {
@@ -36,7 +48,9 @@ class TrailPulsePage {
 
     monthSelect?.addEventListener("change", () => {
       this.selectedMonth = monthSelect.value;
+      this.liveBulletin = null;
       this.render();
+      this.refreshLiveBulletin();
     });
 
     checkBtn?.addEventListener("click", () => {
@@ -80,10 +94,16 @@ class TrailPulsePage {
   render() {
     if (typeof document === "undefined") return;
     const catalog = TrailEngine.listCatalog(this.styleFilter).routes;
-    const bulletin = TrailEngine.getThresholds({
+    const baseline = TrailEngine.getThresholds({
       routeId: this.selectedRouteId,
       month: this.selectedMonth,
     });
+    const bulletin =
+      this.liveBulletin &&
+      this.liveBulletin.routeId === this.selectedRouteId &&
+      this.liveBulletin.month === this.selectedMonth
+        ? this.liveBulletin
+        : baseline;
 
     const listEl = document.querySelector("#tp-route-list");
     if (listEl) {
@@ -102,7 +122,9 @@ class TrailPulsePage {
         `;
         card.addEventListener("click", () => {
           this.selectedRouteId = route.id;
+          this.liveBulletin = null;
           this.render();
+          this.refreshLiveBulletin();
         });
         listEl.append(card);
       }
@@ -110,10 +132,17 @@ class TrailPulsePage {
 
     const detailEl = document.querySelector("#tp-bulletin-detail");
     if (detailEl && bulletin.ok) {
+      const sourceBadge =
+        bulletin.telemetrySource === "OPEN-METEO LIVE 7-DAY"
+          ? `<span class="tp-live-badge is-live">LIVE OPEN-METEO 7-DAY (${bulletin.liveForecast.minNightC}°C / ${bulletin.liveForecast.peakWindKmh} km/h)</span>`
+          : `<span class="tp-live-badge">${bulletin.telemetrySource}</span>`;
       detailEl.innerHTML = `
         <div class="tp-bulletin-head">
           <div>
-            <span class="tp-kicker">LIVE PEER TELEMETRY THRESHOLD</span>
+            <div class="tp-kicker-row">
+              <span class="tp-kicker">PEER TELEMETRY THRESHOLD</span>
+              ${sourceBadge}
+            </div>
             <h3>${bulletin.routeName} (${bulletin.month.toUpperCase()})</h3>
             <p>${bulletin.region} · ${bulletin.elevationM} m · ${bulletin.forecast.precipRisk}</p>
           </div>

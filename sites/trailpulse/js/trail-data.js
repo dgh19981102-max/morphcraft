@@ -1,6 +1,6 @@
 /**
  * TrailPulse Conditions — 纯静态领域数据 (Open Agentic Web Peer Origin B)
- * 仅发布公开高海拔/营地气候阈值与路线顾问数据，不包含任何访客私人信息。
+ * 包含真实世界路线经纬度，支持直连 Open-Meteo 免 Key CORS 气象 API 计算实时阈值。
  */
 
 export const TRAIL_ROUTES = [
@@ -8,6 +8,8 @@ export const TRAIL_ROUTES = [
     id: "wind-river-high",
     name: "Wind River High Route",
     region: "Wyoming, US (Continental Divide)",
+    lat: 43.16,
+    lon: -109.63,
     elevationM: 3780,
     style: "alpine_solo",
     difficulty: "Technical Alpine",
@@ -32,6 +34,8 @@ export const TRAIL_ROUTES = [
     id: "tour-mont-blanc",
     name: "Tour du Mont Blanc (High Variant)",
     region: "France / Italy / Switzerland",
+    lat: 45.92,
+    lon: 6.87,
     elevationM: 2665,
     style: "alpine_solo",
     difficulty: "Challenging Trek",
@@ -56,6 +60,8 @@ export const TRAIL_ROUTES = [
     id: "yosemite-high-sierra",
     name: "Yosemite High Sierra Loop",
     region: "California, US (Tuolumne Backcountry)",
+    lat: 37.87,
+    lon: -119.36,
     elevationM: 3150,
     style: "alpine_solo",
     difficulty: "Moderate Alpine",
@@ -80,6 +86,8 @@ export const TRAIL_ROUTES = [
     id: "patagonia-w-trek",
     name: "Patagonia W-Trek Exposed Ridge",
     region: "Torres del Paine, Chile",
+    lat: -50.94,
+    lon: -73.01,
     elevationM: 1180,
     style: "alpine_solo",
     difficulty: "Wind-Extreme Trek",
@@ -104,6 +112,8 @@ export const TRAIL_ROUTES = [
     id: "yosemite-valley-family",
     name: "Yosemite Valley Pines Campground",
     region: "California, US (Valley Floor)",
+    lat: 37.74,
+    lon: -119.59,
     elevationM: 1210,
     style: "family_camp",
     difficulty: "Family Car / Walk-in Camp",
@@ -128,6 +138,8 @@ export const TRAIL_ROUTES = [
     id: "pacific-redwood-family",
     name: "Pacific Coast Redwood Meadow",
     region: "Northern California Coast, US",
+    lat: 37.02,
+    lon: -122.06,
     elevationM: 180,
     style: "family_camp",
     difficulty: "Family Coastal Camp",

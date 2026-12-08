@@ -1,14 +1,73 @@
 /**
- * MorphCraft — 4 种活网页变形布局与矢量数据可视化渲染器
- * 专门负责生成无外部库依赖的 SVG 散点矩阵、背包负重仪表盘与 3 年买租瀑布柱状图。
+ * MorphCraft — 4 种全局活网页变形视图 + 实时三源拓扑条 + 矢量图表渲染器
  */
 import { CATEGORY_ICONS, GEAR_CATALOG } from "./gear-data.js";
 import { KitEngine } from "./kit-engine.js";
+import { PEER_ENDPOINTS } from "./peer-config.js";
+
+const RENTAL_RATE_MAP = {
+  "rent-ultralight-1p": { weekendUsd: 34, retailUsd: 480 },
+  "rent-alpine-bag-m10": { weekendUsd: 28, retailUsd: 360 },
+  "rent-pad-dual-comfort": { weekendUsd: 14, retailUsd: 155 },
+  "rent-ul-pack-48l": { weekendUsd: 20, retailUsd: 295 },
+  "rent-kitchen-duo-stove": { weekendUsd: 16, retailUsd: 165 },
+  "rent-family-dome-4p": { weekendUsd: 38, retailUsd: 420 },
+  "rent-family-quilt-duo": { weekendUsd: 22, retailUsd: 210 },
+};
 
 /**
- * 为 Ultralight Alpine 模式绘制：重量(g) vs 温标(°C) SVG 散点矩阵，并动态叠加 TrailPulse 红线门槛。
+ * 渲染三源联邦实时拓扑条（显示 Origin A/B/C 的状态与安全通道）。
  */
-export function renderUltralightScatterSvg(items, trailBulletin) {
+export function renderTopologyStripHtml({ selfOrigin, trailResult, gearloopQuote, gearloopHold, blockedCount }) {
+  const tpStatus = trailResult
+    ? trailResult.telemetrySource === "OPEN-METEO LIVE 7-DAY"
+      ? "LIVE OPEN-METEO BRIDGE"
+      : "BRIDGE CONNECTED"
+    : "STANDBY";
+  const glStatus = gearloopHold
+    ? `CONFIRMED ${gearloopHold.reservationCode}`
+    : gearloopQuote
+      ? `QUOTED $${gearloopQuote.rentalTotalUsd}`
+      : "STANDBY";
+
+  return `
+    <div class="mc-topo-bar" role="region" aria-label="Live 3-Origin Federation Topology">
+      <div class="mc-topo-node is-self">
+        <span class="mc-topo-tag">ORIGIN A · SELF</span>
+        <strong>MorphCraft</strong>
+        <code>${selfOrigin}</code>
+        <span class="mc-topo-stat">sly_data Sealed (${blockedCount} leaks blocked)</span>
+      </div>
+      <div class="mc-topo-link ${trailResult ? "is-active" : ""}">
+        <span>Consent + 0 PII</span>
+        <div class="mc-topo-wire"></div>
+        <span>Hidden Frame Read</span>
+      </div>
+      <div class="mc-topo-node ${trailResult ? "is-connected" : ""}">
+        <span class="mc-topo-tag">ORIGIN B · WEATHER</span>
+        <strong>TrailPulse Conditions</strong>
+        <code>${PEER_ENDPOINTS.trailpulse.origin}</code>
+        <span class="mc-topo-stat">${tpStatus}</span>
+      </div>
+      <div class="mc-topo-link ${gearloopQuote || gearloopHold ? "is-active" : ""}">
+        <span>Consent + Allowlist</span>
+        <div class="mc-topo-wire"></div>
+        <span>Read + Window Write</span>
+      </div>
+      <div class="mc-topo-node ${gearloopHold ? "is-confirmed" : gearloopQuote ? "is-connected" : ""}">
+        <span class="mc-topo-tag">ORIGIN C · CO-OP</span>
+        <strong>GearLoop Co-op</strong>
+        <code>${PEER_ENDPOINTS.gearloop.origin}</code>
+        <span class="mc-topo-stat">${glStatus}</span>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * 高海拔轻量化 SVG 散点矩阵（点位支持点击直接选中/入包，7 点位严格 0px 重叠）。
+ */
+export function renderUltralightScatterSvg(items, trailBulletin, focusedId = "") {
   const width = 580;
   const height = 270;
   const padL = 54;
@@ -18,22 +77,23 @@ export function renderUltralightScatterSvg(items, trailBulletin) {
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
+  const thresholdTemp = trailBulletin?.thresholds?.minSleepingBagTempC;
   const maxWeight = 2400;
-  const minTemp = -16;
+  const minTemp = typeof thresholdTemp === "number" && thresholdTemp < -16 ? Math.min(-18, thresholdTemp - 3) : -16;
   const maxTemp = 12;
 
   const xOf = (g) => padL + (Math.min(maxWeight, Math.max(0, g)) / maxWeight) * plotW;
   const yOf = (c) => padT + ((c - minTemp) / (maxTemp - minTemp)) * plotH;
 
   const filtered = items.filter((g) => g.weightG <= 2400);
-  const thresholdTemp = trailBulletin?.thresholds?.minSleepingBagTempC;
-  const thresholdLineY = typeof thresholdTemp === "number" ? yOf(thresholdTemp) : null;
+  const thresholdLineY = typeof thresholdTemp === "number" ? Math.max(padT + 3, Math.min(height - padB - 3, yOf(thresholdTemp))) : null;
 
   const points = filtered
     .map((item) => {
       const cx = xOf(item.weightG);
       const cy = yOf(item.tempRatingC);
       const safe = typeof thresholdTemp === "number" ? item.tempRatingC <= thresholdTemp : true;
+      const isFocused = focusedId === item.id;
       const color = safe ? "#133A2E" : "#C85A28";
       const anchorEnd = item.weightG > 1400;
       const textX = anchorEnd ? cx - 9 : cx + 9;
@@ -48,8 +108,9 @@ export function renderUltralightScatterSvg(items, trailBulletin) {
           ? `<line x1="${cx.toFixed(1)}" y1="${(cy + 6).toFixed(1)}" x2="${(textX + 2).toFixed(1)}" y2="${(cy + dy - 8).toFixed(1)}" stroke="#9BA8A1" stroke-width="1" stroke-dasharray="2 2"/>`
           : "";
       return `
-        <g class="mc-svg-pt">
+        <g class="mc-svg-pt ${isFocused ? "is-focused" : ""}" data-gear-id="${item.id}" tabindex="0" role="button" aria-label="Select ${item.name}">
           ${leader}
+          ${isFocused ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="10.5" fill="none" stroke="#C85A28" stroke-width="2"/>` : ""}
           <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>
           <text x="${textX.toFixed(1)}" y="${(cy + dy).toFixed(1)}" text-anchor="${textAnchor}" font-size="10.5" fill="#18221E" font-weight="600">${item.name.split(" ")[0]} (${item.weightG}g)</text>
         </g>`;
@@ -60,22 +121,23 @@ export function renderUltralightScatterSvg(items, trailBulletin) {
     thresholdLineY !== null
       ? `
         <line x1="${padL}" y1="${thresholdLineY.toFixed(1)}" x2="${width - padR}" y2="${thresholdLineY.toFixed(1)}" stroke="#B42318" stroke-width="2" stroke-dasharray="6 4"/>
-        <rect x="${padL}" y="8" width="320" height="20" rx="5" fill="#FEF3F2" stroke="#FECDCA"/>
+        <rect x="${padL}" y="8" width="360" height="20" rx="5" fill="#FEF3F2" stroke="#FECDCA"/>
         <text x="${padL + 10}" y="22" font-size="10.5" font-weight="700" fill="#B42318">TrailPulse Floor ≤ ${thresholdTemp}°C (${trailBulletin.routeName})</text>
       `
-      : `<text x="${padL}" y="21" font-size="11" fill="#5A6B64">Load TrailPulse bridge (Origin B) to overlay live alpine safety floor</text>`;
+      : `<text x="${padL}" y="21" font-size="11" fill="#5A6B64">Load TrailPulse bridge (Origin B) to overlay live Open-Meteo safety floor</text>`;
 
   return `
-    <svg viewBox="0 0 ${width} ${height}" class="mc-chart-svg" role="img" aria-label="Gear Weight versus Temperature Rating Scatter Chart">
+    <svg viewBox="0 0 ${width} ${height}" class="mc-chart-svg" role="img" aria-label="Interactive Gear Weight versus Temperature Rating Scatter Chart">
       <rect x="0" y="0" width="${width}" height="${height}" rx="12" fill="#FBFAF7" stroke="#DFDBD0"/>
       <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${height - padB}" stroke="#9BA8A1"/>
       <line x1="${padL}" y1="${height - padB}" x2="${width - padR}" y2="${height - padB}" stroke="#9BA8A1"/>
-      <text x="${padL + plotW / 2}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#4D5E57" font-weight="600">Pack Weight (grams · lighter left)</text>
+      <text x="${padL + plotW / 2}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#4D5E57" font-weight="600">Pack Weight (grams · lighter left · click any dot to inspect)</text>
       <text x="16" y="${padT + plotH / 2}" text-anchor="middle" transform="rotate(-90 16 ${padT + plotH / 2})" font-size="11" fill="#4D5E57" font-weight="600">Rating (°C · colder top)</text>
       ${[0, 600, 1200, 1800, 2400]
         .map((w) => `<text x="${xOf(w).toFixed(1)}" y="${height - padB + 16}" text-anchor="middle" font-size="10" fill="#63736C">${w}g</text>`)
         .join("")}
-      ${[-15, -10, -5, 0, 5, 10]
+      ${[Math.round(minTemp), -10, -5, 0, 5, 10]
+        .filter((v, i, a) => a.indexOf(v) === i)
         .map((t) => `<text x="${padL - 8}" y="${(yOf(t) + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#63736C">${t}°</text>`)
         .join("")}
       ${thresholdOverlay}
@@ -85,7 +147,7 @@ export function renderUltralightScatterSvg(items, trailBulletin) {
 }
 
 /**
- * 为 Family Rent-vs-Buy 模式绘制：3 年累积买入 vs 合作社租借 SVG 瀑布对比图。
+ * 3 年买入 vs 合作社租借瀑布柱状图。
  */
 export function renderBuyVsRentSvg(waterfall) {
   const width = 580;
@@ -135,7 +197,7 @@ export function renderBuyVsRentSvg(waterfall) {
 }
 
 /**
- * 渲染当前 Morph 模式对应的核心活网页画布 HTML。
+ * 渲染当前 Morph 模式对应的核心活网页画布 HTML（含 DOM Morph Diff 胶囊条、滑块与可点击点位详情）。
  */
 export function renderMorphCanvasHtml({
   morph,
@@ -144,6 +206,8 @@ export function renderMorphCanvasHtml({
   trailResult,
   gearloopQuote,
   gearloopHold,
+  focusedScatterId,
+  holdVerifyMsg,
 }) {
   const mode = morph.mode;
 
@@ -154,10 +218,28 @@ export function renderMorphCanvasHtml({
       trailThresholds: trailResult?.thresholds,
     });
     const gaugePct = Math.min(100, Math.round((evalKit.totalWeightG / 5000) * 100));
-    const scatterSvg = renderUltralightScatterSvg(GEAR_CATALOG, trailResult);
+    const scatterSvg = renderUltralightScatterSvg(GEAR_CATALOG, trailResult, focusedScatterId);
+    const focusedGear = GEAR_CATALOG.find((g) => g.id === focusedScatterId);
+
+    const breakdownSegments = evalKit.items
+      .map((i) => {
+        const pct = ((i.weightG / evalKit.totalWeightG) * 100).toFixed(1);
+        return `<span class="mc-seg seg-${i.category}" style="width:${pct}%" title="${i.name}: ${i.weightG}g">${i.category} ${i.weightG}g</span>`;
+      })
+      .join("");
+
+    const telemetryBadge = trailResult
+      ? `<span class="mc-telemetry-pill">${trailResult.telemetrySource === "OPEN-METEO LIVE 7-DAY" ? "LIVE OPEN-METEO 7-DAY" : trailResult.telemetrySource}</span>`
+      : "";
 
     return `
       <div class="mc-morph-shell is-ultralight">
+        <div class="mc-diff-strip">
+          <span>DOM Morph Diff:</span>
+          <code>−3 heavy family SKUs collapsed</code>
+          <code>+Interactive SVG Scatter &amp; Mass Breakdown</code>
+          <code>+Origin B Safety Floor</code>
+        </div>
         <div class="mc-morph-banner">
           <div>
             <span class="mc-kicker">MORPH MODE · ULTRALIGHT ALPINE LAB</span>
@@ -169,17 +251,26 @@ export function renderMorphCanvasHtml({
             <strong>${evalKit.totalWeightKg} kg</strong><span>vs. 5.0 kg alpine target</span>
           </div>
         </div>
+        <div class="mc-mass-stack" aria-label="Pack mass breakdown by category">${breakdownSegments}</div>
 
         <div class="mc-two-col">
-          <div class="mc-viz-box">
-            ${scatterSvg}
+          <div class="mc-viz-col">
+            <div class="mc-viz-box">${scatterSvg}</div>
+            ${
+              focusedGear
+                ? `<div class="mc-dot-inspector">
+                     <div><strong>${focusedGear.name}</strong> · ${focusedGear.weightG} g · ${focusedGear.tempRatingC}°C · $${focusedGear.priceUsd}</div>
+                     <button type="button" class="mc-btn-sm mc-add-cart-btn" data-gear-id="${focusedGear.id}">+ Add to Kit</button>
+                   </div>`
+                : ""
+            }
           </div>
           <div class="mc-peer-panel">
             <div class="mc-peer-head">
               <strong>Origin B · TrailPulse Conditions</strong>
               <span class="mc-origin-pill">${trailResult ? "CONNECTED" : "READY"}</span>
             </div>
-            <p class="mc-muted">Verify whether your sleeping bag, R-value, and tent survive Wind River High Route September storms via hidden-iframe Action Bridge.</p>
+            <p class="mc-muted">Verify whether your sleeping bag, R-value, and tent survive live Open-Meteo 7-day &amp; seasonal alpine storms via hidden-iframe Action Bridge.</p>
             <div class="mc-inline-controls">
               <select id="mc-trail-route">
                 <option value="wind-river-high">Wind River High Route (3,780 m)</option>
@@ -192,17 +283,20 @@ export function renderMorphCanvasHtml({
             ${
               trailResult
                 ? `<div class="mc-peer-result">
-                     <strong>${trailResult.routeName} (${trailResult.month.toUpperCase()})</strong>
+                     <div class="mc-peer-title-row">
+                       <strong>${trailResult.routeName} (${trailResult.month.toUpperCase()})</strong>
+                       ${telemetryBadge}
+                     </div>
                      <div class="mc-mini-stats">
                        <span>Min Bag ≤ ${trailResult.thresholds.minSleepingBagTempC}°C</span>
                        <span>Pad R ≥ ${trailResult.thresholds.minPadRValue}</span>
                        <span>Wind ≥ ${trailResult.thresholds.minTentWindKmh} km/h</span>
                      </div>
                      <p class="mc-verdict ${evalKit.trailCheck?.allPass ? "pass" : "warn"}">
-                       ${evalKit.trailCheck?.allPass ? "✓ Kit Passes All TrailPulse Safety Margins" : "⚠ Margin Warning — Inspect Thresholds"}
+                       ${evalKit.trailCheck?.allPass ? "✓ Kit Passes All TrailPulse Safety Margins" : "⚠ Margin Warning — Inspect Sleeping Bag Rating"}
                      </p>
                    </div>`
-                : `<p class="mc-hint">Click the button above to inspect the 140-char Consent Card and fetch live thresholds from Origin B.</p>`
+                : `<p class="mc-hint">Click the button above to inspect the 140-char Consent Card and fetch live Open-Meteo thresholds from Origin B.</p>`
             }
           </div>
         </div>
@@ -211,7 +305,7 @@ export function renderMorphCanvasHtml({
   }
 
   if (mode === "family_rent_buy") {
-    const familyPurchaseUsd = 795; // MeadowHall 4P ($420) + Fireside Duo ($210) + CampHearth ($165)
+    const familyPurchaseUsd = 795;
     const weekendRentUsd = gearloopQuote?.rentalTotalUsd || 76;
     const waterfall = KitEngine.computeBuyVsRentWaterfall({
       purchaseUsd: familyPurchaseUsd,
@@ -223,10 +317,16 @@ export function renderMorphCanvasHtml({
 
     return `
       <div class="mc-morph-shell is-family">
+        <div class="mc-diff-strip">
+          <span>DOM Morph Diff:</span>
+          <code>+Interactive Trips/Year Financial Slider</code>
+          <code>+3-Year Waterfall Chart</code>
+          <code>+Catalog Morphed to Buy-vs-Rent Dual Cards</code>
+        </div>
         <div class="mc-morph-banner">
           <div>
             <span class="mc-kicker">MORPH MODE · FAMILY BUY-VS-RENT WORKBENCH</span>
-            <h3>Save $${waterfall.purchaseUsd - waterfall.firstYearRent} in Year 1 by Cooperatively Renting</h3>
+            <h3>Save $${Math.max(0, waterfall.purchaseUsd - waterfall.firstYearRent)} in Year 1 by Cooperatively Renting</h3>
             <p>${morph.rationale}</p>
           </div>
           <div class="mc-stat-pill">
@@ -235,14 +335,19 @@ export function renderMorphCanvasHtml({
           </div>
         </div>
 
+        <div class="mc-slider-bar">
+          <label for="mc-family-trips-slider">
+            <strong>Simulate Annual Family Trips (Local sly_data): <span id="mc-trips-val">${slyPrivate.tripsPerYear}</span> trips/year</strong>
+          </label>
+          <input id="mc-family-trips-slider" type="range" min="1" max="12" step="1" value="${slyPrivate.tripsPerYear}">
+        </div>
+
         <div class="mc-two-col">
-          <div class="mc-viz-box">
-            ${waterfallSvg}
-          </div>
+          <div class="mc-viz-box">${waterfallSvg}</div>
           <div class="mc-peer-panel">
             <div class="mc-peer-head">
               <strong>Origin C · GearLoop Co-op Bridge</strong>
-              <span class="mc-origin-pill">${gearloopHold ? "HOLD CONFIRMED" : gearloopQuote ? "QUOTED" : "READY"}</span>
+              <span class="mc-origin-pill">${gearloopHold ? "ECDSA SIGNED" : gearloopQuote ? "QUOTED" : "READY"}</span>
             </div>
             <p class="mc-muted">1) Hidden-iframe read quotes weekend family gear from Origin C. 2) Confirmed rental hold opens GearLoop's own isolated window so your name &amp; email never touch MorphCraft.</p>
             <div class="mc-inline-controls">
@@ -262,6 +367,15 @@ export function renderMorphCanvasHtml({
                 ? `<div class="mc-peer-result is-confirmed">
                      <strong>✓ Confirmed Hold: ${gearloopHold.reservationCode}</strong>
                      <span>${gearloopHold.summary} · Digest: <code>${gearloopHold.receiptDigest}</code></span>
+                     ${
+                       gearloopHold.receiptProof
+                         ? `<div class="mc-verify-row">
+                              <button type="button" id="mc-btn-verify-hold" class="mc-btn-sm">Verify ECDSA P-256</button>
+                              <button type="button" id="mc-btn-tamper-hold" class="mc-btn-danger-outline">Tamper 1 Byte</button>
+                            </div>
+                            ${holdVerifyMsg ? `<p class="mc-verify-msg">${holdVerifyMsg}</p>` : ""}`
+                         : ""
+                     }
                    </div>`
                 : ""
             }
@@ -281,6 +395,12 @@ export function renderMorphCanvasHtml({
 
     return `
       <div class="mc-morph-shell is-compare">
+        <div class="mc-diff-strip">
+          <span>DOM Morph Diff:</span>
+          <code>+WCAG AAA Contrast Theme</code>
+          <code>+Spec-Winner Matrix Focused</code>
+          <code>−Editorial Card Grid Collapsed</code>
+        </div>
         <div class="mc-morph-banner">
           <div>
             <span class="mc-kicker">MORPH MODE · WCAG AAA RAPID DECISION MATRIX</span>
@@ -324,7 +444,6 @@ export function renderMorphCanvasHtml({
     `;
   }
 
-  // 默认 explore 模式：精简且富有呼吸感的行为自变形提示横幅
   return `
     <div class="mc-morph-shell is-explore">
       <div class="mc-morph-banner">
@@ -343,32 +462,83 @@ export function renderMorphCanvasHtml({
 }
 
 /**
- * 渲染商品网格卡片（根据模式自动高亮或排序）。
+ * 渲染真正会随 Morph 模式变身的商品区 HTML：
+ * - alpine 模式：自动收起重型家庭款，并标注实时 TrailPulse 安全状态；
+ * - family 模式：卡片变身为「购买价 vs GearLoop 租金 + 回本趟数」双轨对比卡片；
+ * - rapid_compare 模式：折叠冗余商品卡片，聚焦高对比度决策表。
  */
-export function renderGearGridHtml(items, { comparedIds, activeMode, categoryFilter }) {
-  const filtered = categoryFilter ? items.filter((g) => g.category === categoryFilter) : [...items];
-  if (activeMode === "ultralight_alpine") {
+export function renderGearGridHtml(
+  items,
+  { comparedIds, activeMode, categoryFilter, trailResult, showAllInMorph }
+) {
+  let filtered = categoryFilter ? items.filter((g) => g.category === categoryFilter) : [...items];
+  let collapsedCount = 0;
+
+  if (activeMode === "rapid_compare" && !showAllInMorph) {
+    return `
+      <div class="mc-collapsed-notice">
+        <p>Full 8-item editorial catalog is collapsed to keep your WCAG AAA decision matrix distraction-free.</p>
+        <button type="button" id="mc-btn-show-all-morph" class="mc-btn-secondary">Show All 8 Catalog Items</button>
+      </div>
+    `;
+  }
+
+  if (activeMode === "ultralight_alpine" && !showAllInMorph && !categoryFilter) {
+    const alpineOnly = filtered.filter((g) => g.style === "alpine_solo");
+    collapsedCount = filtered.length - alpineOnly.length;
+    filtered = alpineOnly;
     filtered.sort((a, b) => a.weightG - b.weightG);
   } else if (activeMode === "family_rent_buy") {
     filtered.sort((a, b) => b.capacity - a.capacity || a.priceUsd - b.priceUsd);
   }
 
-  return filtered
+  const cardsHtml = filtered
     .map((item) => {
       const pinned = comparedIds.includes(item.id);
       const icon = CATEGORY_ICONS[item.category] || "";
+      const rentMeta = RENTAL_RATE_MAP[item.rentEquivalentId];
+      let safetyPill = "";
+      if (activeMode === "ultralight_alpine" && trailResult?.thresholds) {
+        if (item.category === "sleep") {
+          const ok = item.tempRatingC <= trailResult.thresholds.minSleepingBagTempC;
+          safetyPill = `<span class="mc-safety-chip ${ok ? "pass" : "warn"}">${ok ? "✓ Passes Temp" : `⚠ Needs ≤ ${trailResult.thresholds.minSleepingBagTempC}°C`}</span>`;
+        } else if (item.category === "pad") {
+          const ok = item.rValue >= trailResult.thresholds.minPadRValue;
+          safetyPill = `<span class="mc-safety-chip ${ok ? "pass" : "warn"}">${ok ? "✓ Passes R-Value" : "⚠ Low R-Value"}</span>`;
+        } else if (item.category === "shelter") {
+          const ok = item.windRatingKmh >= trailResult.thresholds.minTentWindKmh;
+          safetyPill = `<span class="mc-safety-chip ${ok ? "pass" : "warn"}">${ok ? "✓ Passes Wind" : "⚠ Wind Margin"}</span>`;
+        }
+      }
+
+      const dualTrackBlock =
+        activeMode === "family_rent_buy" && rentMeta
+          ? `
+            <div class="mc-dual-track">
+              <div><span>Buy Retail</span><strong>$${item.priceUsd}</strong></div>
+              <div class="is-rent"><span>GearLoop Wknd</span><strong>$${rentMeta.weekendUsd}</strong></div>
+              <div><span>Break-Even</span><strong>${Math.ceil(item.priceUsd / rentMeta.weekendUsd)} trips</strong></div>
+            </div>
+          `
+          : `
+            <div class="mc-spec-row">
+              <span><strong>${item.weightG} g</strong>Weight</span>
+              <span><strong>${item.tempRatingC}°C</strong>Rating</span>
+              <span><strong>${item.windRatingKmh ? `${item.windRatingKmh} km/h` : item.rValue ? `R-${item.rValue}` : `Cap ${item.capacity}`}</strong>Spec</span>
+            </div>
+          `;
+
       return `
-        <article class="mc-card ${pinned ? "is-pinned" : ""}" data-style="${item.style}">
+        <article class="mc-card ${pinned ? "is-pinned" : ""} ${activeMode === "family_rent_buy" ? "is-dual-track" : ""}" data-style="${item.style}">
           <div class="mc-card-head">
             <span class="mc-cat-icon">${icon}</span>
-            <span class="mc-cat-pill">${item.category} · ${item.style === "alpine_solo" ? "Alpine" : "Family"}</span>
+            <div class="mc-head-badges">
+              ${safetyPill}
+              <span class="mc-cat-pill">${item.category} · ${item.style === "alpine_solo" ? "Alpine" : "Family"}</span>
+            </div>
           </div>
           <h4>${item.name}</h4>
-          <div class="mc-spec-row">
-            <span><strong>${item.weightG} g</strong>Weight</span>
-            <span><strong>${item.tempRatingC}°C</strong>Rating</span>
-            <span><strong>${item.windRatingKmh ? `${item.windRatingKmh} km/h` : item.rValue ? `R-${item.rValue}` : `Cap ${item.capacity}`}</strong>Spec</span>
-          </div>
+          ${dualTrackBlock}
           <ul class="mc-highlights">
             ${item.highlights.map((h) => `<li>${h}</li>`).join("")}
           </ul>
@@ -383,4 +553,14 @@ export function renderGearGridHtml(items, { comparedIds, activeMode, categoryFil
       `;
     })
     .join("");
+
+  const footerNotice =
+    collapsedCount > 0
+      ? `<div class="mc-collapsed-notice mc-span-all">
+           <span>${collapsedCount} heavy family-camping SKUs hidden by Ultralight Alpine morph.</span>
+           <button type="button" id="mc-btn-show-all-morph" class="mc-btn-secondary">Show All 8 SKUs</button>
+         </div>`
+      : "";
+
+  return cardsHtml + footerNotice;
 }

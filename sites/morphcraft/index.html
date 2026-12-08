@@ -82,11 +82,17 @@
         <article class="mc-xray-card">
           <h3>WebMCP (navigator.modelContext)</h3>
           <div id="mc-xray-webmcp"></div>
+          <div class="mc-webmcp-sandbox">
+            <button type="button" id="mc-btn-webmcp-morph" class="mc-btn-sm">Invoke webmcp_apply_morph_mode</button>
+            <button type="button" id="mc-btn-webmcp-gate" class="mc-btn-danger-outline">Test Irreversible Gate</button>
+          </div>
+          <p id="mc-webmcp-live-output" class="mc-webmcp-out"></p>
         </article>
       </div>
       <div id="mc-xray-s6" class="mc-s6-panel"></div>
     </section>
 
+    <section id="mc-topology-strip"></section>
     <section id="mc-morph-canvas" aria-live="polite"></section>
 
     <section class="mc-workspace">

@@ -52,7 +52,7 @@ class TrailPulseBridgeActions {
           },
         },
       },
-      execute: (args = {}) => TrailEngine.getThresholds(args),
+      execute: async (args = {}) => TrailEngine.getLiveThresholds(args),
     });
   }
 }

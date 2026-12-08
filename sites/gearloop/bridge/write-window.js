@@ -192,7 +192,7 @@ export class WriteWindow {
     return wrap;
   }
 
-  static submit(state, box, event) {
+  static async submit(state, box, event) {
     event.preventDefault();
     if (state.done) return;
     const details = {};
@@ -203,7 +203,7 @@ export class WriteWindow {
     WriteWindow.showErrors(state, errors);
     if (Object.keys(errors).length > 0) return;
 
-    const done = state.store.submit(state.request, details, state.requestId);
+    const done = await state.store.submitAsync(state.request, details, state.requestId);
     state.done = true;
     box.replaceChildren(WriteWindow.confirmation(state, done));
     state.resolve(WriteWindow.result(done));
@@ -259,7 +259,9 @@ export class WriteWindow {
       rentalTotalUsd: done.rentalTotalUsd,
       hub: done.hub,
       receiptDigest: done.receiptDigest,
-      note: "Confirmed in GearLoop Co-op's own origin window. Visitor PII stayed strictly inside GearLoop.",
+      receiptPayload: done.receiptPayload,
+      receiptProof: done.receiptProof,
+      note: "Confirmed & ECDSA P-256 signed in GearLoop Co-op's own origin window. Visitor PII stayed strictly inside GearLoop.",
     };
   }
 

@@ -27,7 +27,7 @@ class GearLoopPage {
       this.render();
     });
 
-    form?.addEventListener("submit", (e) => {
+    form?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const details = {
         memberName: document.querySelector("#gl-member-name")?.value || "",
@@ -42,7 +42,7 @@ class GearLoopPage {
         return;
       }
       if (errEl) errEl.textContent = "";
-      this.store.submit(req, details);
+      await this.store.submitAsync(req, details);
       this.render();
     });
 
@@ -98,7 +98,7 @@ class GearLoopPage {
     return { ok: true, quote, itemIds: ids, days };
   }
 
-  placeReservation(args = {}) {
+  async placeReservation(args = {}) {
     const pre = this.checkReservation(args);
     if (!pre.ok) return pre;
     const details = {
@@ -110,7 +110,7 @@ class GearLoopPage {
     if (Object.keys(errs).length) {
       return { ok: false, reason: Object.values(errs)[0] };
     }
-    const res = this.store.submit({ itemIds: pre.itemIds, days: pre.days }, details);
+    const res = await this.store.submitAsync({ itemIds: pre.itemIds, days: pre.days }, details);
     if (this.mounted) this.render();
     return res;
   }

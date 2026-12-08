@@ -179,3 +179,65 @@ test("Official runtime ActionRegistry validates every site & bridge action schem
     assert.equal(reg.catalog(scope).length, c.expectedCount, `${c.name} action count mismatch`);
   }
 });
+
+test("TrailEngine.getLiveThresholds parses Open-Meteo daily forecast and falls back gracefully", async () => {
+  const fallback = await TrailEngine.getLiveThresholds({ routeId: "wind-river-high", month: "sep", live: false });
+  assert.equal(fallback.ok, true);
+  assert.equal(fallback.telemetrySource, "SEASONAL BASELINE (OFFLINE FALLBACK)");
+
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    async json() {
+      return {
+        daily: {
+          temperature_2m_min: [-9, -11, -7],
+          temperature_2m_max: [6, 5, 8],
+          wind_speed_10m_max: [55, 88, 62],
+        },
+      };
+    },
+  });
+  try {
+    const live = await TrailEngine.getLiveThresholds({ routeId: "wind-river-high", month: "sep" });
+    assert.equal(live.ok, true);
+    assert.equal(live.telemetrySource, "OPEN-METEO LIVE 7-DAY");
+    assert.equal(live.liveForecast.minNightC, -11);
+    assert.equal(live.liveForecast.peakWindKmh, 88);
+    assert.equal(live.thresholds.minSleepingBagTempC, -15);
+    assert.equal(live.thresholds.minTentWindKmh, 95);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+test("KitEngine & RentalStore ECDSA P-256 + SHA-256 signatures verify intact payloads and trap 1-byte tampering", async () => {
+  const payload = { orderCode: "MC-V2-001", subtotalUsd: 480, version: 2 };
+  const proof = await KitEngine.signReceipt(payload);
+  assert.equal(proof.algorithm, "ECDSA-P256-SHA256");
+
+  const okRes = await KitEngine.verifyReceipt(payload, proof);
+  assert.equal(okRes.valid, true);
+
+  const tamperedRes = await KitEngine.verifyReceipt({ ...payload, subtotalUsd: 481 }, proof);
+  assert.equal(tamperedRes.valid, false);
+
+  const store = new RentalStore();
+  const signedHold = await store.submitAsync(
+    { itemIds: ["rent-family-dome-4p", "rent-family-quilt-duo"], days: 3 },
+    { memberName: "Alex", email: "alex@example.org", pickupDate: "2027-01-20" },
+    "idem-v2-1"
+  );
+  assert.equal(signedHold.ok, true);
+  assert.equal(signedHold.receiptProof.algorithm, "ECDSA-P256-SHA256");
+
+  const glOk = await RentalStore.verifyReceipt(signedHold.receiptPayload, signedHold.receiptProof);
+  assert.equal(glOk.valid, true);
+
+  const glTamper = await RentalStore.verifyReceipt(
+    { ...signedHold.receiptPayload, rentalTotalUsd: signedHold.receiptPayload.rentalTotalUsd + 1 },
+    signedHold.receiptProof
+  );
+  assert.equal(glTamper.valid, false);
+});

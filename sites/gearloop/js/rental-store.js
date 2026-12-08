@@ -1,7 +1,20 @@
 /**
- * GearLoop Co-op — 纯业务租借报价、幂等预留与摘要校验引擎 (无页面 DOM 依赖)
+ * GearLoop Co-op — 纯业务租借报价、幂等预留与真 Web Crypto ECDSA P-256 签章引擎 (无 DOM 依赖)
  */
 import { PICKUP_HUBS, RENTAL_ITEMS } from "./rental-data.js";
+
+function toB64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function fromB64(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
 
 function simpleSyncDigest(input) {
   let h1 = 0xdeadbeef ^ input.length;
@@ -18,6 +31,8 @@ function simpleSyncDigest(input) {
 }
 
 export class RentalStore {
+  static _keyPairPromise = null;
+
   constructor() {
     this.reservations = [];
     this.seenIdempotency = new Map();
@@ -38,11 +53,6 @@ export class RentalStore {
     };
   }
 
-  /**
-   * 对一组租借装备按天数计算透明报价与零售对比。
-   * @param {{ itemIds: string[], days?: number, tripsPerYear?: number }} args - 报价入参。
-   * @returns {object} 精确报价对象或拒绝原因。
-   */
   static quoteBundle(args = {}) {
     const ids = Array.isArray(args.itemIds) ? args.itemIds : [];
     if (!ids.length) {
@@ -69,18 +79,10 @@ export class RentalStore {
     for (const id of ids) {
       const item = RENTAL_ITEMS.find((entry) => entry.id === id);
       if (!item) {
-        return {
-          ok: false,
-          field: "itemIds",
-          reason: `Unknown rental item "${id}".`,
-        };
+        return { ok: false, field: "itemIds", reason: `Unknown rental item "${id}".` };
       }
       if (item.stock < 1) {
-        return {
-          ok: false,
-          field: "itemIds",
-          reason: `${item.name} is temporarily out of stock.`,
-        };
+        return { ok: false, field: "itemIds", reason: `${item.name} is temporarily out of stock.` };
       }
       const extraDays = Math.max(0, days - 3);
       const itemFee = item.weekendRateUsd + extraDays * item.extraDayUsd;
@@ -100,8 +102,6 @@ export class RentalStore {
     }
 
     const tripsPerYear = Math.max(1, Math.min(12, Number(args.tripsPerYear || 2)));
-    const threeYearRentUsd = rentalTotalUsd * tripsPerYear * 3;
-
     return {
       ok: true,
       siteName: "GearLoop Co-op",
@@ -111,17 +111,95 @@ export class RentalStore {
       depositTotalUsd,
       retailEquivUsd,
       savingsFirstTripUsd: Math.max(0, retailEquivUsd - rentalTotalUsd),
-      threeYearRentUsd,
+      threeYearRentUsd: rentalTotalUsd * tripsPerYear * 3,
       breakEvenTrips: Math.max(1, Math.ceil(retailEquivUsd / Math.max(1, rentalTotalUsd))),
       cancellationPolicy: "Free cancellation up to 24 hours before pickup.",
     };
   }
 
+  static async getSigningKeys() {
+    const subtle = typeof crypto !== "undefined" ? crypto.subtle : null;
+    if (!subtle) return null;
+    if (!RentalStore._keyPairPromise) {
+      RentalStore._keyPairPromise = subtle.generateKey(
+        { name: "ECDSA", namedCurve: "P-256" },
+        true,
+        ["sign", "verify"]
+      );
+    }
+    return RentalStore._keyPairPromise;
+  }
+
   /**
-   * 预检预留请求是否合法（供站点弹窗与跨源写窗口共享同一份前置规则）。
-   * @param {object} args - 预留请求参数。
-   * @returns {string|null} 错误说明或 null。
+   * 为回执载荷生成 Web Crypto SHA-256 摘要 + ECDSA P-256 非对称数字签名。
    */
+  static async signReceipt(payloadObj) {
+    const canonical = JSON.stringify(payloadObj);
+    const subtle = typeof crypto !== "undefined" ? crypto.subtle : null;
+    if (!subtle || typeof TextEncoder === "undefined") {
+      return {
+        algorithm: "SYNC-FALLBACK",
+        sha256Hex: simpleSyncDigest(canonical),
+        signatureB64: "",
+        publicJwk: null,
+        canonicalPayload: canonical,
+      };
+    }
+    const bytes = new TextEncoder().encode(canonical);
+    const hashBuf = await subtle.digest("SHA-256", bytes);
+    const sha256Hex = [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+    const keys = await RentalStore.getSigningKeys();
+    const sigBuf = await subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" },
+      keys.privateKey,
+      bytes
+    );
+    const publicJwk = await subtle.exportKey("jwk", keys.publicKey);
+    return {
+      algorithm: "ECDSA-P256-SHA256",
+      sha256Hex,
+      signatureB64: toB64(new Uint8Array(sigBuf)),
+      publicJwk,
+      canonicalPayload: canonical,
+    };
+  }
+
+  /**
+   * 在任何接收方浏览器中使用公钥 JWK 独立验签并检测 1 字节篡改。
+   */
+  static async verifyReceipt(payloadObj, proof) {
+    const canonical = typeof payloadObj === "string" ? payloadObj : JSON.stringify(payloadObj);
+    const subtle = typeof crypto !== "undefined" ? crypto.subtle : null;
+    if (!subtle || !proof?.publicJwk || !proof?.signatureB64) {
+      return { valid: false, recomputedSha256: "", reason: "Missing Web Crypto publicJwk or signature." };
+    }
+    const bytes = new TextEncoder().encode(canonical);
+    const hashBuf = await subtle.digest("SHA-256", bytes);
+    const recomputedSha256 = [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const pubKey = await subtle.importKey(
+      "jwk",
+      proof.publicJwk,
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"]
+    );
+    const valid = await subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" },
+      pubKey,
+      fromB64(proof.signatureB64),
+      bytes
+    );
+    return {
+      valid: valid && recomputedSha256 === proof.sha256Hex,
+      recomputedSha256,
+      reason:
+        valid && recomputedSha256 === proof.sha256Hex
+          ? "ECDSA P-256 signature & SHA-256 digest verified."
+          : "TAMPER DETECTED: Payload hash or ECDSA signature does not match.",
+    };
+  }
+
   problem(args = {}) {
     const quote = RentalStore.quoteBundle({ itemIds: args.itemIds, days: args.days });
     if (!quote.ok) return quote.reason;
@@ -163,39 +241,58 @@ export class RentalStore {
     return errors;
   }
 
-  submit(args = {}, details = {}, idempotencyKey = "") {
+  _buildBaseRecord(args = {}, details = {}, idempotencyKey = "") {
     if (idempotencyKey && this.seenIdempotency.has(idempotencyKey)) {
-      return this.seenIdempotency.get(idempotencyKey);
+      return { cached: true, record: this.seenIdempotency.get(idempotencyKey) };
     }
     const quote = RentalStore.quoteBundle({ itemIds: args.itemIds, days: args.days });
     if (!quote.ok) {
-      return { ok: false, reason: quote.reason };
+      return { cached: true, record: { ok: false, reason: quote.reason } };
     }
     const code = `GLP-${String(1000 + this.reservations.length + 1)}-${Math.floor(100 + Math.random() * 899)}`;
     const summary = `${quote.lines.map((l) => l.name).join(", ")} for ${quote.days} days (pickup ${details.pickupDate})`;
-    const receiptPayload = JSON.stringify({
+    const canonicalObj = {
       code,
       items: args.itemIds,
       days: quote.days,
       rentalTotalUsd: quote.rentalTotalUsd,
       hub: quote.lines[0]?.hub || PICKUP_HUBS[0],
-    });
+    };
     const record = {
       ok: true,
       reference: code,
       reservationCode: code,
       summary,
       rentalTotalUsd: quote.rentalTotalUsd,
-      depositTotalUsd: quote.depositTotalUsd,
+      depositTotalUsd: quote.depositUsd || quote.depositTotalUsd,
       pickupDate: details.pickupDate,
-      hub: quote.lines[0]?.hub || PICKUP_HUBS[0],
-      receiptDigest: simpleSyncDigest(receiptPayload),
+      hub: canonicalObj.hub,
+      receiptPayload: canonicalObj,
+      receiptDigest: simpleSyncDigest(JSON.stringify(canonicalObj)),
       version: ++this.version,
     };
-    this.reservations.unshift(record);
-    if (idempotencyKey) {
-      this.seenIdempotency.set(idempotencyKey, record);
-    }
-    return record;
+    return { cached: false, record, canonicalObj };
+  }
+
+  submit(args = {}, details = {}, idempotencyKey = "") {
+    const built = this._buildBaseRecord(args, details, idempotencyKey);
+    if (built.cached) return built.record;
+    this.reservations.unshift(built.record);
+    if (idempotencyKey) this.seenIdempotency.set(idempotencyKey, built.record);
+    return built.record;
+  }
+
+  async submitAsync(args = {}, details = {}, idempotencyKey = "") {
+    const built = this._buildBaseRecord(args, details, idempotencyKey);
+    if (built.cached) return built.record;
+    const proof = await RentalStore.signReceipt(built.canonicalObj);
+    const signedRecord = {
+      ...built.record,
+      receiptDigest: proof.sha256Hex,
+      receiptProof: proof,
+    };
+    this.reservations.unshift(signedRecord);
+    if (idempotencyKey) this.seenIdempotency.set(idempotencyKey, signedRecord);
+    return signedRecord;
   }
 }

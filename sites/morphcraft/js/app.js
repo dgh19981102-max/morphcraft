@@ -1,12 +1,11 @@
 /**
- * MorphCraft — 活网页主控制器 (Living Adaptive Web + Federation + X-Ray)
- * 页面 UI 与 site-actions.js 共享同一套状态、校验、乐观版本锁与 SHA-256 订单规则。
+ * MorphCraft v2 — 全局活网页主控制器 (View Transitions + ECDSA P-256 + WebMCP Live Runner + Live 3-Origin Topology)
  */
 import { GEAR_CATALOG } from "./gear-data.js";
 import { KitEngine } from "./kit-engine.js";
 import { SlyVault } from "./sly-vault.js";
 import { FederatedBridgeClient, installActionWindowPrompt } from "./bridge-client.js";
-import { renderGearGridHtml, renderMorphCanvasHtml } from "./morph-renderers.js";
+import { renderGearGridHtml, renderMorphCanvasHtml, renderTopologyStripHtml } from "./morph-renderers.js";
 import { runSection6ConformanceLab } from "./conformance-lab.js";
 import { MorphIntentEngine, registerMorphBadgeElement } from "./vendor/morph-shell.js";
 import { getSharedWebMCPAdapter } from "./vendor/webmcp-adapter.js";
@@ -30,6 +29,11 @@ class MorphCraftPage {
     this.trailResult = null;
     this.gearloopQuote = null;
     this.gearloopHold = null;
+    this.focusedScatterId = "";
+    this.showAllInMorph = false;
+    this.orderVerifyState = null;
+    this.holdVerifyMsg = "";
+    this.webmcpLiveOutput = "";
     this.conformanceReport = null;
     this.lastAlert = "";
     this.mounted = false;
@@ -47,47 +51,63 @@ class MorphCraftPage {
     this.render();
   }
 
+  renderWithTransition() {
+    if (
+      this.mounted &&
+      typeof document !== "undefined" &&
+      typeof document.startViewTransition === "function"
+    ) {
+      document.startViewTransition(() => this.render());
+    } else if (this.mounted) {
+      this.render();
+    }
+  }
+
   bindStaticControls() {
     document.querySelector("#mc-btn-scenario-alpine")?.addEventListener("click", () => {
+      this.showAllInMorph = false;
       this.vault.save({ groupSize: 1, tripsPerYear: 6 });
       this.applyMorphMode({
         mode: "ultralight_alpine",
         source: "scenario_solo_alpine",
         rationale:
-          "Morphed into Ultralight Alpine Lab: gram-weight scatter plot + TrailPulse cross-origin threshold integration ready.",
+          "Morphed globally into Ultralight Alpine Lab: heavy car-camping SKUs collapsed, interactive scatter & mass bar mounted.",
         groupSize: 1,
         tripsPerYear: 6,
       });
     });
 
     document.querySelector("#mc-btn-scenario-family")?.addEventListener("click", () => {
+      this.showAllInMorph = false;
       this.vault.save({ groupSize: 4, tripsPerYear: 2 });
       this.applyMorphMode({
         mode: "family_rent_buy",
         source: "scenario_family_rent_buy",
         rationale:
-          "Morphed into Family Rent-vs-Buy Workbench: 3-year break-even waterfall evaluated locally against sealed sly_data budget cap.",
+          "Morphed globally into Family Rent-vs-Buy Workbench: catalog converted to dual Buy/Rent comparison cards against sealed sly_data cap.",
         groupSize: 4,
         tripsPerYear: 2,
       });
     });
 
     document.querySelector("#mc-btn-scenario-compare")?.addEventListener("click", () => {
+      this.showAllInMorph = false;
       if (this.morphEngine.signals.comparedIds.length < 2) {
         this.morphEngine.signals.comparedIds = ["stratus-carbon-1p", "meadowhall-4p-cabin", "glacierdown-m10"];
       }
       this.applyMorphMode({
         mode: "rapid_compare",
         source: "scenario_rapid_compare",
-        rationale: "Morphed into WCAG AAA High-Contrast Spec Matrix for rapid decision clarity.",
+        rationale: "Morphed globally into WCAG AAA High-Contrast Spec Matrix with redundant grid collapsed.",
       });
     });
 
     document.querySelector("#mc-btn-scenario-reset")?.addEventListener("click", () => {
+      this.showAllInMorph = false;
       this.applyMorphMode({
         mode: "explore",
         source: "user_reset",
-        rationale: "Reset to Editorial Explore view while preserving local cart and vault.",
+        rationale: "Restored full 8-item Alpine Editorial Studio while preserving cart and local vault.",
       });
     });
 
@@ -102,7 +122,7 @@ class MorphCraftPage {
       this.lastAlert = res.morphed
         ? `Auto-morphed! ${res.snapshot.rationale}`
         : "Sorted lightly — click once more to auto-morph into Ultralight Alpine Lab.";
-      this.render();
+      this.renderWithTransition();
     });
 
     document.querySelector("#mc-vault-form")?.addEventListener("submit", (e) => {
@@ -117,7 +137,7 @@ class MorphCraftPage {
       this.lastAlert = res.morphed
         ? `Vault updated (stayed local) · ${res.snapshot.rationale}`
         : "Private sly_data updated in browser memory only (0 bytes sent externally).";
-      this.render();
+      this.renderWithTransition();
     });
 
     document.querySelector("#mc-btn-test-leak")?.addEventListener("click", async () => {
@@ -143,7 +163,7 @@ class MorphCraftPage {
         expectedVersion: this.cartVersion,
       });
       this.lastAlert = receipt.ok
-        ? `Order ${receipt.orderCode} confirmed locally (SHA-256: ${receipt.receiptHash.slice(0, 16)}…).`
+        ? `Order ${receipt.orderCode} ECDSA-P256 signed locally (${receipt.receiptHash.slice(0, 16)}…).`
         : receipt.reason;
       this.render();
     });
@@ -161,6 +181,33 @@ class MorphCraftPage {
         slyVault: this.vault,
         peerManifest: this.trailResult ? PEER_ENDPOINTS.trailpulse : null,
       });
+      this.renderXRay();
+    });
+
+    document.querySelector("#mc-btn-webmcp-morph")?.addEventListener("click", async () => {
+      try {
+        const res = await navigator.modelContext.invokeTool("webmcp_apply_morph_mode", {
+          mode: "ultralight_alpine",
+          rationale: "Triggered live through W3C WebMCP navigator.modelContext.invokeTool()",
+        });
+        this.webmcpLiveOutput = `webmcp_apply_morph_mode -> OK (morphed to "${res.mode}")`;
+      } catch (err) {
+        this.webmcpLiveOutput = `WebMCP Error: ${err.message}`;
+      }
+      this.renderXRay();
+    });
+
+    document.querySelector("#mc-btn-webmcp-gate")?.addEventListener("click", async () => {
+      try {
+        const res = await navigator.modelContext.invokeTool("webmcp_place_gear_order", {
+          customerName: "Gate Probe",
+          customerEmail: "probe@example.org",
+          expectedVersion: this.cartVersion,
+        });
+        this.webmcpLiveOutput = `webmcp_place_gear_order [irreversible] -> ${res.status || "refused"}: ${res.reason}`;
+      } catch (err) {
+        this.webmcpLiveOutput = `WebMCP Gate Refused: ${err.message}`;
+      }
       this.renderXRay();
     });
   }
@@ -198,7 +245,6 @@ class MorphCraftPage {
         trailpulse: PEER_ENDPOINTS.trailpulse.networkUrl,
         gearloop: PEER_ENDPOINTS.gearloop.networkUrl,
       },
-      // 严禁把 sly_data.budgetCapUsd / travelerAlias / privateTripNote 暴露出去！
       privacyNote: "Visitor budget cap and personal notes stay sealed in browser-local sly_data.",
     };
   }
@@ -214,7 +260,7 @@ class MorphCraftPage {
         groupSize: args.groupSize,
         tripsPerYear: args.tripsPerYear,
       });
-      if (this.mounted) this.render();
+      this.renderWithTransition();
       return { ok: true, ...snap };
     } catch (err) {
       return { ok: false, reason: String(err.message || err) };
@@ -240,7 +286,6 @@ class MorphCraftPage {
       buyVsRentVerdict: waterfall.recommendation,
       breakEvenTrips: waterfall.breakEvenTrips,
       firstYearRentUsd: waterfall.firstYearRent,
-      // 仅返回是否超本地预算布尔结论，不泄露出具体私有预算金额
       exceedsSealedLocalBudget: waterfall.buyExceedsCap,
     };
   }
@@ -313,23 +358,27 @@ class MorphCraftPage {
     const check = this.checkOrder(args);
     if (!check.ok) return check;
     const orderCode = `MC-${String(400 + this.orders.length + 1)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-    const receiptHash = await KitEngine.sha256Hex({
+    const canonicalPayload = {
       orderCode,
       items: this.cart.map((c) => ({ id: c.id, qty: c.quantity })),
       subtotalUsd: check.subtotalUsd,
       version: this.cartVersion,
-    });
+    };
+    const proof = await KitEngine.signReceipt(canonicalPayload);
     const order = {
       ok: true,
       orderCode,
       itemsSummary: check.itemsSummary,
       subtotalUsd: check.subtotalUsd,
       totalWeightG: check.totalWeightG,
-      receiptHash,
+      receiptPayload: canonicalPayload,
+      receiptHash: proof.sha256Hex,
+      receiptProof: proof,
       createdAt: new Date().toISOString(),
-      note: "Demo order stored strictly in browser tab memory (no payment collected).",
+      note: "Demo order stored strictly in browser tab memory (ECDSA P-256 signed).",
     };
     this.orders.unshift(order);
+    this.orderVerifyState = null;
     this.cart = [];
     this.cartVersion += 1;
     if (this.mounted) this.render();
@@ -341,12 +390,12 @@ class MorphCraftPage {
       peerKey: "trailpulse",
       actionName: "get_trail_thresholds",
       args: { routeId, month },
-      requestText: `Check ${routeId} weather & safety thresholds for ${month}.`,
+      requestText: `Check ${routeId} live weather & safety thresholds for ${month}.`,
       popup: false,
     });
     if (res.ok && res.data?.ok) {
       this.trailResult = res.data;
-      this.lastAlert = `Received live TrailPulse thresholds from ${res.origin} (hidden iframe).`;
+      this.lastAlert = `Received ${res.data.telemetrySource || "live"} TrailPulse thresholds from ${res.origin} (hidden iframe).`;
     } else {
       this.lastAlert = res.reason || "TrailPulse query cancelled.";
     }
@@ -395,6 +444,7 @@ class MorphCraftPage {
     });
     if (res.ok && res.data?.ok) {
       this.gearloopHold = res.data;
+      this.holdVerifyMsg = "";
       this.lastAlert = `GearLoop window confirmed ${res.data.reservationCode}! Personal pickup details stayed on ${res.origin}.`;
     } else {
       this.lastAlert = res.reason || "GearLoop hold cancelled or refused.";
@@ -408,6 +458,7 @@ class MorphCraftPage {
     const morph = this.morphEngine.snapshot();
     const priv = this.vault.getPrivateSnapshot();
     const state = this.getStoreState();
+    const audit = this.vault.getNonSecretAudit();
 
     document.body.classList.toggle("is-high-contrast", morph.mode === "rapid_compare");
     document.body.dataset.morphMode = morph.mode;
@@ -416,6 +467,17 @@ class MorphCraftPage {
     if (badge) {
       badge.setAttribute("mode", morph.mode);
       badge.setAttribute("source", morph.source);
+    }
+
+    const topoEl = document.querySelector("#mc-topology-strip");
+    if (topoEl) {
+      topoEl.innerHTML = renderTopologyStripHtml({
+        selfOrigin: location.origin,
+        trailResult: this.trailResult,
+        gearloopQuote: this.gearloopQuote,
+        gearloopHold: this.gearloopHold,
+        blockedCount: audit.blockedLeakCount,
+      });
     }
 
     const canvas = document.querySelector("#mc-morph-canvas");
@@ -427,6 +489,8 @@ class MorphCraftPage {
         trailResult: this.trailResult,
         gearloopQuote: this.gearloopQuote,
         gearloopHold: this.gearloopHold,
+        focusedScatterId: this.focusedScatterId,
+        holdVerifyMsg: this.holdVerifyMsg,
       });
       this.bindDynamicCanvasEvents();
     }
@@ -437,18 +501,26 @@ class MorphCraftPage {
         comparedIds: morph.comparedIds,
         activeMode: morph.mode,
         categoryFilter: this.categoryFilter,
+        trailResult: this.trailResult,
+        showAllInMorph: this.showAllInMorph,
       });
       grid.querySelectorAll(".mc-pin-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const res = this.morphEngine.recordSignal("toggle_compare", { itemId: btn.dataset.gearId });
-          if (res.morphed) this.lastAlert = res.snapshot.rationale;
-          this.render();
+          if (res.morphed) {
+            this.lastAlert = res.snapshot.rationale;
+            this.renderWithTransition();
+          } else {
+            this.render();
+          }
         });
       });
       grid.querySelectorAll(".mc-add-cart-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          this.addToCart(btn.dataset.gearId, 1);
-        });
+        btn.addEventListener("click", () => this.addToCart(btn.dataset.gearId, 1));
+      });
+      grid.querySelector("#mc-btn-show-all-morph")?.addEventListener("click", () => {
+        this.showAllInMorph = true;
+        this.render();
       });
     }
 
@@ -466,6 +538,21 @@ class MorphCraftPage {
       });
     });
 
+    document.querySelectorAll("#mc-morph-canvas .mc-svg-pt").forEach((pt) => {
+      pt.addEventListener("click", () => {
+        this.focusedScatterId = pt.dataset.gearId;
+        this.render();
+      });
+    });
+
+    const tripsSlider = document.querySelector("#mc-family-trips-slider");
+    tripsSlider?.addEventListener("input", () => {
+      const tripsPerYear = Number(tripsSlider.value);
+      this.vault.save({ tripsPerYear });
+      this.morphEngine.signals.tripsPerYear = tripsPerYear;
+      this.render();
+    });
+
     document.querySelector("#mc-btn-quote-gearloop")?.addEventListener("click", () => {
       this.triggerGearLoopQuote(3).catch((err) => {
         this.lastAlert = `Bridge error: ${err.message}`;
@@ -480,7 +567,26 @@ class MorphCraftPage {
       });
     });
 
+    document.querySelector("#mc-btn-verify-hold")?.addEventListener("click", async () => {
+      if (!this.gearloopHold?.receiptPayload) return;
+      const v = await KitEngine.verifyReceipt(this.gearloopHold.receiptPayload, this.gearloopHold.receiptProof);
+      this.holdVerifyMsg = v.reason;
+      this.render();
+    });
+
+    document.querySelector("#mc-btn-tamper-hold")?.addEventListener("click", async () => {
+      if (!this.gearloopHold?.receiptPayload) return;
+      const tampered = {
+        ...this.gearloopHold.receiptPayload,
+        rentalTotalUsd: this.gearloopHold.receiptPayload.rentalTotalUsd + 1,
+      };
+      const v = await KitEngine.verifyReceipt(tampered, this.gearloopHold.receiptProof);
+      this.holdVerifyMsg = v.reason;
+      this.render();
+    });
+
     document.querySelector("#mc-btn-reset-explore")?.addEventListener("click", () => {
+      this.showAllInMorph = false;
       this.applyMorphMode({ mode: "explore", source: "user_reset" });
     });
 
@@ -516,11 +622,28 @@ class MorphCraftPage {
       const latest = this.orders[0];
       orderEl.hidden = !latest;
       if (latest) {
+        const verifyBlock = this.orderVerifyState
+          ? `<p class="mc-verify-banner ${this.orderVerifyState.valid ? "is-ok" : "is-tampered"}">${this.orderVerifyState.reason}</p>`
+          : "";
         orderEl.innerHTML = `
           <strong>Order Confirmed: ${latest.orderCode}</strong>
           <p>${latest.itemsSummary} · $${latest.subtotalUsd} USD (${latest.totalWeightG} g)</p>
           <code>SHA-256: ${latest.receiptHash}</code>
+          <div class="mc-verify-row">
+            <button type="button" id="mc-btn-verify-order" class="mc-btn-sm">✓ Verify ECDSA P-256</button>
+            <button type="button" id="mc-btn-tamper-order" class="mc-btn-danger-outline">Tamper 1 Byte ($+1)</button>
+          </div>
+          ${verifyBlock}
         `;
+        orderEl.querySelector("#mc-btn-verify-order")?.addEventListener("click", async () => {
+          this.orderVerifyState = await KitEngine.verifyReceipt(latest.receiptPayload, latest.receiptProof);
+          this.render();
+        });
+        orderEl.querySelector("#mc-btn-tamper-order")?.addEventListener("click", async () => {
+          const tampered = { ...latest.receiptPayload, subtotalUsd: latest.receiptPayload.subtotalUsd + 1 };
+          this.orderVerifyState = await KitEngine.verifyReceipt(tampered, latest.receiptProof);
+          this.render();
+        });
       }
     }
 
@@ -555,8 +678,8 @@ class MorphCraftPage {
     if (originsEl) {
       originsEl.innerHTML = `
         <li><strong>Self Origin:</strong> <code>${location.origin}</code> (3-agent Neuro SAN + MorphEngine)</li>
-        <li><strong>Peer B (TrailPulse):</strong> <code>${PEER_ENDPOINTS.trailpulse.networkUrl}</code> · ${this.trailResult ? "Loaded via ActionBridge" : "Standby"}</li>
-        <li><strong>Peer C (GearLoop):</strong> <code>${PEER_ENDPOINTS.gearloop.networkUrl}</code> · ${this.gearloopHold ? "Confirmed Write Window" : this.gearloopQuote ? "Quoted via ActionBridge" : "Standby"}</li>
+        <li><strong>Peer B (TrailPulse):</strong> <code>${PEER_ENDPOINTS.trailpulse.networkUrl}</code> · ${this.trailResult ? `${this.trailResult.telemetrySource} via ActionBridge` : "Standby"}</li>
+        <li><strong>Peer C (GearLoop):</strong> <code>${PEER_ENDPOINTS.gearloop.networkUrl}</code> · ${this.gearloopHold ? "ECDSA Signed Window Hold" : this.gearloopQuote ? "Quoted via ActionBridge" : "Standby"}</li>
       `;
     }
 
@@ -589,6 +712,11 @@ class MorphCraftPage {
         <p class="mc-muted"><strong>Mode:</strong> ${nativeState} · <strong>${webmcpTools.length}</strong> mirrored tools</p>
         <ul>${webmcpTools.map((t) => `<li><code>${t.name}</code> [${t.effect}]</li>`).join("")}</ul>
       `;
+    }
+
+    const wmcpOutEl = document.querySelector("#mc-webmcp-live-output");
+    if (wmcpOutEl) {
+      wmcpOutEl.textContent = this.webmcpLiveOutput || "Click a live WebMCP invocation button above to execute through navigator.modelContext.";
     }
 
     const s6El = document.querySelector("#mc-xray-s6");

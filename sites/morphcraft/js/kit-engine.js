@@ -1,23 +1,33 @@
 /**
- * MorphCraft — 确定性装备工程、财务回本与加密回执引擎
+ * MorphCraft — 确定性装备工程、财务回本与 Web Crypto ECDSA P-256 签章引擎
  */
 import { GEAR_CATALOG } from "./gear-data.js";
 
+function toB64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function fromB64(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
 export class KitEngine {
+  static _keyPairPromise = null;
+
   static gearIds() {
     return GEAR_CATALOG.map((item) => item.id);
   }
 
-  /**
-   * 计算给定装备组合的总克重、总采购价、最低温标与最高抗风能力，
-   * 并在传入 TrailPulse 阈值时生成逐项安全余量对比。
-   * @param {object} args - 含 itemIds, optional trailThresholds。
-   * @returns {object} 确定性工程评估结果。
-   */
   static evaluateKit(args = {}) {
-    const ids = Array.isArray(args.itemIds) && args.itemIds.length
-      ? args.itemIds
-      : ["stratus-carbon-1p", "glacierdown-m10", "aerotherm-r48", "ridgelight-48l", "jetforge-wind-stove"];
+    const ids =
+      Array.isArray(args.itemIds) && args.itemIds.length
+        ? args.itemIds
+        : ["stratus-carbon-1p", "glacierdown-m10", "aerotherm-r48", "ridgelight-48l", "jetforge-wind-stove"];
 
     const items = [];
     for (const id of ids) {
@@ -48,17 +58,13 @@ export class KitEngine {
           ? kitSpecs.bagTempC <= t.minSleepingBagTempC
           : null;
       const padPass =
-        typeof t.minPadRValue === "number"
-          ? kitSpecs.padRValue >= t.minPadRValue
-          : null;
+        typeof t.minPadRValue === "number" ? kitSpecs.padRValue >= t.minPadRValue : null;
       const windPass =
         kitSpecs.tentWindKmh !== null && typeof t.minTentWindKmh === "number"
           ? kitSpecs.tentWindKmh >= t.minTentWindKmh
           : null;
       const weightPass =
-        typeof t.targetPackBaseG === "number"
-          ? totalWeightG <= t.targetPackBaseG
-          : null;
+        typeof t.targetPackBaseG === "number" ? totalWeightG <= t.targetPackBaseG : null;
 
       trailCheck = {
         bagPass,
@@ -90,11 +96,6 @@ export class KitEngine {
     };
   }
 
-  /**
-   * 在浏览器本地计算 1 年、2 年、3 年“购买 vs. GearLoop 合作社租借”的资金曲线。
-   * @param {object} params - purchaseUsd, weekendRentUsd, tripsPerYear, budgetCapUsd。
-   * @returns {object} 瀑布对比数据与理性推荐建议。
-   */
   static computeBuyVsRentWaterfall({
     purchaseUsd = 795,
     weekendRentUsd = 76,
@@ -135,11 +136,6 @@ export class KitEngine {
     };
   }
 
-  /**
-   * 使用浏览器 Web Crypto API 生成标准 SHA-256 订单摘要；在极简单元测试环境中降级为确定性摘要。
-   * @param {object} payload - 需要签章的结构化订单载体。
-   * @returns {Promise<string>} 64 位十六进制 SHA-256 摘要。
-   */
   static async sha256Hex(payload) {
     const text = typeof payload === "string" ? payload : JSON.stringify(payload);
     const subtle = typeof crypto !== "undefined" ? crypto.subtle : null;
@@ -153,5 +149,68 @@ export class KitEngine {
       hash = Math.imul(hash, 16777619);
     }
     return `fallback-${(hash >>> 0).toString(16).padStart(8, "0")}`;
+  }
+
+  static async _getKeyPair() {
+    const subtle = typeof crypto !== "undefined" ? crypto.subtle : null;
+    if (!subtle) return null;
+    if (!KitEngine._keyPairPromise) {
+      KitEngine._keyPairPromise = subtle.generateKey(
+        { name: "ECDSA", namedCurve: "P-256" },
+        true,
+        ["sign", "verify"]
+      );
+    }
+    return KitEngine._keyPairPromise;
+  }
+
+  static async signReceipt(payloadObj) {
+    const canonical = JSON.stringify(payloadObj);
+    const sha256Hex = await KitEngine.sha256Hex(canonical);
+    const subtle = typeof crypto !== "undefined" ? crypto.subtle : null;
+    if (!subtle || typeof TextEncoder === "undefined") {
+      return { algorithm: "SHA256-ONLY", sha256Hex, signatureB64: "", publicJwk: null };
+    }
+    const keys = await KitEngine._getKeyPair();
+    const bytes = new TextEncoder().encode(canonical);
+    const sigBuf = await subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keys.privateKey, bytes);
+    const publicJwk = await subtle.exportKey("jwk", keys.publicKey);
+    return {
+      algorithm: "ECDSA-P256-SHA256",
+      sha256Hex,
+      signatureB64: toB64(new Uint8Array(sigBuf)),
+      publicJwk,
+    };
+  }
+
+  static async verifyReceipt(payloadObj, proof) {
+    const canonical = typeof payloadObj === "string" ? payloadObj : JSON.stringify(payloadObj);
+    const recomputedSha256 = await KitEngine.sha256Hex(canonical);
+    const subtle = typeof crypto !== "undefined" ? crypto.subtle : null;
+    if (!subtle || !proof?.publicJwk || !proof?.signatureB64) {
+      return { valid: false, recomputedSha256, reason: "ECDSA signature unavailable." };
+    }
+    const bytes = new TextEncoder().encode(canonical);
+    const pubKey = await subtle.importKey(
+      "jwk",
+      proof.publicJwk,
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"]
+    );
+    const sigValid = await subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" },
+      pubKey,
+      fromB64(proof.signatureB64),
+      bytes
+    );
+    const valid = sigValid && recomputedSha256 === proof.sha256Hex;
+    return {
+      valid,
+      recomputedSha256,
+      reason: valid
+        ? "VERIFIED: ECDSA P-256 signature & SHA-256 hash match intact."
+        : `TAMPER DETECTED: SHA-256 & ECDSA signature mismatch (recomputed ${recomputedSha256.slice(0, 14)}… != ${String(proof.sha256Hex).slice(0, 14)}…).`,
+    };
   }
 }
