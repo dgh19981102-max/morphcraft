@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "trailpulse_conditions",
+      "front_man": "trailpulse_advisor",
+      "aliases": [
+        "trailpulse_conditions",
+        "trailpulse_advisor"
+      ],
+      "url": "trailpulse_conditions"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

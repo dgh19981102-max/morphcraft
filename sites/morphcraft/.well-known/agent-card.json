@@ -1,0 +1,28 @@
+{
+  "name": "MorphCraft Adaptive Storefront",
+  "description": "Living adaptive outdoor gear storefront with browser-local sly_data vault, WebMCP bidirectional bridge, and 3-origin Open Agentic Web federation.",
+  "url": "./",
+  "version": "0.3.0",
+  "protocol": "a2a/0.2",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "apply_morph_mode",
+      "name": "Morph Live Webpage Layout",
+      "description": "Reshapes storefront layout and SVG telemetry panels based on visitor intent."
+    },
+    {
+      "id": "evaluate_kit",
+      "name": "Deterministic Pack Weight & Financial Math",
+      "description": "Computes pack grams, alpine margin compliance, and 3-year buy-vs-rent break-even curves."
+    },
+    {
+      "id": "get_privacy_audit",
+      "name": "Verify Local sly_data & WebMCP Audit",
+      "description": "Reports deny-by-default sly_data sealing and Egress PII Firewall telemetry."
+    }
+  ]
+}

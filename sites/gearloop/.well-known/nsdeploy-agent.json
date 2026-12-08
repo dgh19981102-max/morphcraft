@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "gearloop_coop",
+  "front_man": "gearloop_coordinator",
+  "available": false,
+  "reason": "Static Open Agentic Web node; exposes bridge reads and confirmed write-window via bridge/action-bridge.html."
+}

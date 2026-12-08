@@ -1,0 +1,9 @@
+# Pull Request Rows for `cognizant-ai-labs/agentic-web/docs/agentic_websites.md`
+
+Once your 3 sites are deployed to their public HTTPS origins (replace the example `*.pages.dev` URLs below with your real deployed URLs), open a Pull Request adding these 3 rows to the end of `docs/agentic_websites.md`:
+
+```markdown
+|https://morphcraft-gear.pages.dev/|MorphCraft|Living adaptive outdoor gear storefront (MVP Profile 0.3, §7 auto-morphing DOM & SVG telemetry, 3-agent Neuro SAN, browser-local `sly_data` Egress PII Firewall, bidirectional WebMCP `navigator.modelContext` adapter, zero-key interactive + Mozilla Otari BYOK). Calls TrailPulse Conditions and GearLoop Co-op across origins after Consent Cards. Open source (Apache-2.0): https://github.com/dgh19981102-max/morphcraft| dgh19981102-max | [Link](https://morphcraft-gear.pages.dev/morphcraft_store.network.json) |
+|https://trailpulse-conditions.pages.dev/|TrailPulse Conditions|Independent 2-agent alpine & camp weather envelope and deterministic gear safety threshold peer (MVP Profile 0.3, zero-key interactive + Otari BYOK, WebMCP mirrored actions). Callable by any peer via `bridge/action-bridge.html` (`get_trail_catalog`, `get_trail_thresholds`, `callerOrigins: ["*"]`). Open source (Apache-2.0): https://github.com/dgh19981102-max/morphcraft| dgh19981102-max | [Link](https://trailpulse-conditions.pages.dev/trailpulse_conditions.network.json) |
+|https://gearloop-coop.pages.dev/|GearLoop Co-op|Independent 2-agent community outdoor gear rental cooperative (MVP Profile 0.3, zero-key interactive + Otari BYOK, idempotent quotes & SHA-256 digests). Shares read-only quotes (`callerOrigins: ["*"]`) plus origin-allowlisted `write-window.js` locker hold confirmation (`reserve_rental_bundle`). Open source (Apache-2.0): https://github.com/dgh19981102-max/morphcraft| dgh19981102-max | [Link](https://gearloop-coop.pages.dev/gearloop_coop.network.json) |
+```

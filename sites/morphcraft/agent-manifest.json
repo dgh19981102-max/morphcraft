@@ -1,0 +1,87 @@
+{
+  "brand": "MorphCraft Adaptive Storefront",
+  "networks": [
+    {
+      "name": "morphcraft_store",
+      "front_man": "morphcraft_concierge",
+      "hocon": "./morphcraft_store.network.json",
+      "description": "Living adaptive outdoor storefront that reshapes its interface around implicit user behavior, verifies safety on TrailPulse, and coordinates confirmed co-op rentals on GearLoop.",
+      "tags": [
+        "agentified-website",
+        "adaptive-ui",
+        "webmcp",
+        "mvp-0.3"
+      ],
+      "sample_queries": [
+        "Morph this page for an ultralight solo Wind River September trek and verify safety margins with TrailPulse.",
+        "Compare buying versus renting a 4-person weekend camp kit with GearLoop Co-op.",
+        "Switch to the high-contrast decision matrix for the lightest tent and coldest bag.",
+        "Reserve a GearLoop Co-op family rental bundle without sharing my private budget cap.",
+        "Can you book airline flights or arrange backcountry permits directly?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081",
+    "http://[::1]:8083"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only explicitly listed federated peers (TrailPulse & GearLoop Co-op) after visitor Consent Card approval."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "morphcraft_store",
+    "front_man": "morphcraft_concierge",
+    "available": false,
+    "reason": "Static Open Agentic Web site; exposes site actions via WebMCP navigator.modelContext and Action Bridge."
+  },
+  "theme": {
+    "primary": "#133A2E"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "morphcraft_store",
+        "front_man": "morphcraft_concierge",
+        "aliases": [
+          "morphcraft_store",
+          "morphcraft_concierge"
+        ],
+        "url": "morphcraft_store"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_store_state",
+      "apply_morph_mode",
+      "evaluate_kit",
+      "get_privacy_audit",
+      "add_to_cart",
+      "place_gear_order"
+    ]
+  }
+}

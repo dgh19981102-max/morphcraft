@@ -1,0 +1,28 @@
+{
+  "name": "GearLoop Co-op",
+  "description": "Community outdoor rental co-op peer sharing read-only bundle quotes and origin-isolated confirmation window holds.",
+  "url": "./",
+  "version": "0.3.0",
+  "protocol": "a2a/0.2",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "get_rental_catalog",
+      "name": "List Rental Inventory",
+      "description": "Retrieve rental equipment catalog and pickup hubs."
+    },
+    {
+      "id": "quote_rental_bundle",
+      "name": "Quote Rental Bundle",
+      "description": "Compute itemized rental fees, deposits, and 3-year break-even stats."
+    },
+    {
+      "id": "reserve_rental_bundle",
+      "name": "Confirmed Rental Hold (Write Window)",
+      "description": "Irreversible locker hold confirmed directly by the visitor inside GearLoop's own window."
+    }
+  ]
+}

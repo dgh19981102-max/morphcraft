@@ -1,0 +1,23 @@
+{
+  "name": "TrailPulse Conditions",
+  "description": "Independent alpine weather envelope and gear safety threshold peer conforming to Worldwide Agentic Web MVP Profile 0.3.",
+  "url": "./",
+  "version": "0.3.0",
+  "protocol": "a2a/0.2",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "get_trail_catalog",
+      "name": "List Alpine & Family Trail Catalog",
+      "description": "Read baseline route elevation, style, and advisory links."
+    },
+    {
+      "id": "get_trail_thresholds",
+      "name": "Compute Monthly Gear Thresholds",
+      "description": "Calculate grounded sleeping bag temperature, ASTM pad R-value, and tent wind rating requirements."
+    }
+  ]
+}

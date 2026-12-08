@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "morphcraft_store",
+      "front_man": "morphcraft_concierge",
+      "aliases": [
+        "morphcraft_store",
+        "morphcraft_concierge"
+      ],
+      "url": "morphcraft_store"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

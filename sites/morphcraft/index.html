@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MorphCraft — The Living Adaptive Open Agentic Web Storefront</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body data-morph-mode="explore">
+  <header class="mc-topbar">
+    <div class="mc-wrap mc-topbar-inner">
+      <div class="mc-brand">
+        <img src="favicon.svg" width="34" height="34" alt="">
+        <div>
+          <strong>MorphCraft</strong>
+          <span>Living Open Agentic Web · Spec §7 + MVP Profile 0.3</span>
+        </div>
+      </div>
+      <div class="mc-top-actions">
+        <morph-badge id="mc-morph-badge" mode="explore" source="initial"></morph-badge>
+        <button type="button" id="mc-btn-toggle-xray" class="mc-btn-secondary">Protocol X-Ray &amp; §6 Lab</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mc-wrap">
+    <section class="mc-hero">
+      <div class="mc-hero-copy">
+        <p class="mc-kicker">BEYOND CHATBOTS · ZERO-KEY INTERACTIVE + BYOK FEDERATION</p>
+        <h1>A webpage that reshapes itself around your intent—and collaborates across 3 origins without leaking your secrets.</h1>
+        <p class="mc-lead">
+          Your budget ceiling and personal trip notes stay sealed inside browser-local <code>sly_data</code>.
+          Trigger any scenario below (or simply compare two items) to watch MorphCraft re-architect its live DOM, overlay TrailPulse weather thresholds from Origin B, and hold co-op gear inside GearLoop's isolated window on Origin C.
+        </p>
+      </div>
+
+      <div class="mc-scenario-bar" role="region" aria-label="Zero-key adaptive intent scenarios">
+        <button type="button" id="mc-btn-scenario-alpine" class="mc-scenario-btn">
+          <strong>1. Solo Alpine Ultralight</strong>
+          <span>Morphs to Scatter Matrix + TrailPulse (Origin B)</span>
+        </button>
+        <button type="button" id="mc-btn-scenario-family" class="mc-scenario-btn">
+          <strong>2. Family Rent vs. Buy</strong>
+          <span>Morphs to 3-Yr Waterfall + GearLoop Window (Origin C)</span>
+        </button>
+        <button type="button" id="mc-btn-scenario-compare" class="mc-scenario-btn">
+          <strong>3. Rapid Compare (AAA)</strong>
+          <span>High-Contrast Spec Matrix &amp; Confirmed Kit Checkout</span>
+        </button>
+        <button type="button" id="mc-btn-scenario-reset" class="mc-scenario-btn is-subtle">
+          <strong>Reset Editorial</strong>
+          <span>Restore 8-Item Studio</span>
+        </button>
+      </div>
+      <p id="mc-live-alert" class="mc-alert" role="status" hidden></p>
+    </section>
+
+    <section id="mc-xray-drawer" class="mc-xray" aria-label="Protocol X-Ray and Conformance Lab" hidden>
+      <div class="mc-xray-head">
+        <div>
+          <span class="mc-kicker">LIVE PROTOCOL X-RAY &amp; WEBMCP INSPECTOR</span>
+          <h2>Inspect Cross-Origin Federation, Egress PII Firewall &amp; §6 Conformance</h2>
+        </div>
+        <button type="button" id="mc-btn-run-s6" class="mc-btn-primary">Run 7-Check §6 Conformance Suite</button>
+      </div>
+      <div class="mc-xray-grid">
+        <article class="mc-xray-card">
+          <h3>Active Federated Origins</h3>
+          <ul id="mc-xray-origins"></ul>
+        </article>
+        <article class="mc-xray-card">
+          <h3>Consent-Before-Contact Ledger</h3>
+          <ul id="mc-xray-consent"></ul>
+        </article>
+        <article class="mc-xray-card">
+          <h3>sly_data Egress PII Firewall</h3>
+          <ul id="mc-xray-firewall"></ul>
+        </article>
+        <article class="mc-xray-card">
+          <h3>WebMCP (navigator.modelContext)</h3>
+          <div id="mc-xray-webmcp"></div>
+        </article>
+      </div>
+      <div id="mc-xray-s6" class="mc-s6-panel"></div>
+    </section>
+
+    <section id="mc-morph-canvas" aria-live="polite"></section>
+
+    <section class="mc-workspace">
+      <div class="mc-catalog-col">
+        <div class="mc-toolbar">
+          <h2>Hardware Catalog</h2>
+          <div class="mc-toolbar-controls">
+            <select id="mc-cat-filter" aria-label="Filter by gear category">
+              <option value="">All Categories</option>
+              <option value="shelter">Shelters</option>
+              <option value="sleep">Sleeping Bags</option>
+              <option value="pad">Insulated Pads</option>
+              <option value="pack">Packs</option>
+              <option value="kitchen">Stoves &amp; Kitchen</option>
+            </select>
+            <button type="button" id="mc-btn-sort-weight" class="mc-btn-secondary">Sort Lightest (Signals Alpine)</button>
+          </div>
+        </div>
+        <div id="mc-gear-grid" class="mc-gear-grid"></div>
+      </div>
+
+      <aside class="mc-sidebar">
+        <section class="mc-panel mc-vault-panel">
+          <div class="mc-panel-head">
+            <h2>Browser-Local sly_data Vault</h2>
+            <span class="mc-lock-pill">NEVER SHARED</span>
+          </div>
+          <p class="mc-muted">Stays strictly inside your browser tab. Cross-origin peers never see your cap or private trip notes.</p>
+          <form id="mc-vault-form" class="mc-form">
+            <label>Sealed Budget Cap ($ USD) <input id="mc-vault-budget" type="number" value="450" min="100" max="5000"></label>
+            <div class="mc-split-fields">
+              <label>Group Size <input id="mc-vault-group" type="number" value="1" min="1" max="8"></label>
+              <label>Trips / Year <input id="mc-vault-trips" type="number" value="2" min="1" max="20"></label>
+            </div>
+            <label>Private Traveler Name <input id="mc-vault-alias" type="text" placeholder="Jordan Lee"></label>
+            <label>Private Trip Note <input id="mc-vault-note" type="text" placeholder="Anniversary ridge trek"></label>
+            <div class="mc-vault-actions">
+              <button type="submit" class="mc-btn-primary">Save Locally &amp; Adapt</button>
+              <button type="button" id="mc-btn-test-leak" class="mc-btn-danger-outline">Test PII Leak Block</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="mc-panel">
+          <h2>Active Kit Cart &amp; Checkout</h2>
+          <div id="mc-cart-summary"></div>
+          <form id="mc-checkout-form" class="mc-form">
+            <label>Recipient Name <input id="mc-order-name" type="text" placeholder="Jordan Lee"></label>
+            <label>Receipt Email <input id="mc-order-email" type="email" placeholder="jordan@example.org"></label>
+            <button type="submit" class="mc-btn-primary">Confirm Demo Kit Order</button>
+          </form>
+          <div id="mc-order-receipt" class="mc-receipt" hidden></div>
+        </section>
+      </aside>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask MorphCraft Concierge (3-Agent Neuro SAN + Otari BYOK)</h2>
+      <p>Connect Mozilla Otari, OpenRouter, OpenAI, Anthropic, or a local Ollama router to drive MorphCraft's layout, engineering evaluator, and cross-origin bridges with natural language.</p>
+      <p class="assistant-note">Your messages and non-secret page state go only to the LLM provider you choose below. You confirm anything irreversible before it executes.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… All interactive morphing and cross-origin bridges work immediately above.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

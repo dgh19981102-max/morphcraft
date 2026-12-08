@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "trailpulse_conditions",
+  "front_man": "trailpulse_advisor",
+  "available": false,
+  "reason": "Static Open Agentic Web node; exposes cross-origin read actions via bridge/action-bridge.html."
+}

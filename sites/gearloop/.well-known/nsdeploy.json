@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "gearloop_coop",
+      "front_man": "gearloop_coordinator",
+      "aliases": [
+        "gearloop_coop",
+        "gearloop_coordinator"
+      ],
+      "url": "gearloop_coop"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

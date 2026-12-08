@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "morphcraft_store": {
+      "trailpulse_conditions": "http://localhost:8081/trailpulse_conditions",
+      "gearloop_coop": "http://[::1]:8083/gearloop_coop"
+    }
+  }
+}

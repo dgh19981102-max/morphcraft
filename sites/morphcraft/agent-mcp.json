@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "morphcraft_store",
+  "front_man": "morphcraft_concierge",
+  "available": false,
+  "reason": "Static Open Agentic Web site; exposes site actions via WebMCP navigator.modelContext and Action Bridge."
+}

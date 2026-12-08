@@ -1,0 +1,79 @@
+{
+  "brand": "TrailPulse Conditions Assistant",
+  "networks": [
+    {
+      "name": "trailpulse_conditions",
+      "front_man": "trailpulse_advisor",
+      "hocon": "./trailpulse_conditions.network.json",
+      "description": "Independent alpine & camp weather telemetry peer publishing verifiable sleeping bag, pad R-value, and wind thresholds.",
+      "tags": [
+        "agentified-website",
+        "alpine-telemetry",
+        "peer-oracle"
+      ],
+      "sample_queries": [
+        "What gear safety thresholds are required for Wind River High Route in September?",
+        "Does a -5°C sleeping bag, R-3.8 pad, and 70 km/h tent pass Tour du Mont Blanc in September?",
+        "Which family-friendly trails have mild September night temperatures?",
+        "Can you book a campsite permit or sell me a tent directly?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Independent read-only trail weather threshold peer callable via bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "trailpulse_conditions",
+    "front_man": "trailpulse_advisor",
+    "available": false,
+    "reason": "Static Open Agentic Web node; exposes cross-origin read actions via bridge/action-bridge.html."
+  },
+  "theme": {
+    "primary": "#1D4E5F"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "trailpulse_conditions",
+        "front_man": "trailpulse_advisor",
+        "aliases": [
+          "trailpulse_conditions",
+          "trailpulse_advisor"
+        ],
+        "url": "trailpulse_conditions"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_trail_catalog",
+      "get_trail_thresholds",
+      "assess_kit_safety"
+    ]
+  }
+}

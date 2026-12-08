@@ -1,0 +1,80 @@
+{
+  "brand": "GearLoop Co-op Assistant",
+  "networks": [
+    {
+      "name": "gearloop_coop",
+      "front_man": "gearloop_coordinator",
+      "hocon": "./gearloop_coop.network.json",
+      "description": "Community outdoor equipment rental cooperative offering live quotes and confirmed cross-origin locker holds.",
+      "tags": [
+        "agentified-website",
+        "gear-rental",
+        "write-window-peer"
+      ],
+      "sample_queries": [
+        "What family tents and sleep gear can I rent for a 3-day weekend?",
+        "Quote the 4-person cabin dome tent, duo quilt, and stove for 4 days.",
+        "Hold a weekend family camping bundle for pickup next Saturday.",
+        "Can you sell brand-new custom packs or ship internationally?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Shares read quotes broadly and shares write-window holds only with explicitly allowlisted MorphCraft origin."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "gearloop_coop",
+    "front_man": "gearloop_coordinator",
+    "available": false,
+    "reason": "Static Open Agentic Web node; exposes bridge reads and confirmed write-window via bridge/action-bridge.html."
+  },
+  "theme": {
+    "primary": "#9E4721"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "gearloop_coop",
+        "front_man": "gearloop_coordinator",
+        "aliases": [
+          "gearloop_coop",
+          "gearloop_coordinator"
+        ],
+        "url": "gearloop_coop"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_rental_catalog",
+      "quote_rental_bundle",
+      "reserve_rental_bundle_local",
+      "reserve_rental_bundle"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "morphcraft_store"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
