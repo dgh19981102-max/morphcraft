@@ -1,5 +1,6 @@
 import { App } from "./js/app.js";
 import { getSharedWebMCPAdapter } from "./js/vendor/webmcp-adapter.js";
+import { setActionWindowPrompt } from "./runtime/action-transport.js";
 
 export class AssistantMount {
   static GREETING =
@@ -28,6 +29,7 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      setActionWindowPrompt(AssistantMount.promptActionWindow);
 
       const adapter = getSharedWebMCPAdapter({
         siteId: "morphcraft",
@@ -114,6 +116,63 @@ export class AssistantMount {
       dialog.addEventListener("cancel", (e) => {
         e.preventDefault();
         finish(false);
+      });
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+  }
+
+  static promptActionWindow({ url, origin, brand, signal }) {
+    return new Promise((resolve, reject) => {
+      if (signal?.aborted) {
+        reject(new Error("Action window cancelled; action not started."));
+        return;
+      }
+      const host = new URL(origin).host;
+      const label = brand || host;
+      const dialog = document.createElement("dialog");
+      dialog.className = "assistant-review";
+      const title = document.createElement("h2");
+      title.textContent = `Open ${label} in its own window?`;
+      const desc = document.createElement("p");
+      desc.textContent = `${label} (${host}) will open an isolated origin window so your personal pickup details stay strictly on ${host}.`;
+      const sub = document.createElement("p");
+      sub.className = "mc-muted";
+      sub.textContent = `Target origin: ${origin}`;
+      const row = document.createElement("div");
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.textContent = `Open ${label}`;
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "assistant-decline";
+      cancelBtn.textContent = "Cancel";
+      row.append(openBtn, cancelBtn);
+      dialog.append(title, desc, sub, row);
+
+      const cleanup = () => {
+        signal?.removeEventListener("abort", stop);
+        if (dialog.open) dialog.close();
+        dialog.remove();
+      };
+      const stop = () => {
+        cleanup();
+        reject(new Error("Action window cancelled; action not started."));
+      };
+      signal?.addEventListener("abort", stop, { once: true });
+      dialog.addEventListener("cancel", (e) => {
+        e.preventDefault();
+        stop();
+      });
+      cancelBtn.addEventListener("click", stop, { once: true });
+      openBtn.addEventListener("click", () => {
+        const popup = window.open(url, "_blank", "popup,width=720,height=780");
+        if (!popup) {
+          sub.textContent = "Browser blocked the pop-up. Allow pop-ups for this site, then click Open again.";
+          return;
+        }
+        cleanup();
+        resolve(popup);
       });
       document.body.append(dialog);
       dialog.showModal();
