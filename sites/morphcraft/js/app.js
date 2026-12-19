@@ -24,7 +24,7 @@ class MorphCraftPage {
     this.bridge = new FederatedBridgeClient(this.vault, () => this.renderXRay());
     this.categoryFilter = "";
     this.cart = [];
-    this.cartVersion = 1;
+    this.cartVersion = 0;
     this.orders = [];
     this.trailResult = null;
     this.gearloopQuote = null;
